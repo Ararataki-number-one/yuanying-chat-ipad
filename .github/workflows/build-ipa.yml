@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Release version label (e.g. 1.0.0)'
+        description: 'Optional version override (x.y.z). Defaults to project.yml'
         required: false
-        default: '1.0.0'
+        default: ''
       publish_release:
         description: 'Publish compiled .ipa to GitHub Release'
         type: boolean
@@ -22,21 +22,46 @@ on:
     paths:
       - 'PocketChat-iPad/**'
       - 'pocket-core/**'
+      - 'scripts/update-sidestore-source.py'
       - '.github/workflows/build-ipa.yml'
 
 permissions:
   contents: write
+
+concurrency:
+  group: ipad-ipa-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build-ipa:
     runs-on: ${{ github.event.inputs.runner || 'macos-26-intel' }}
     timeout-minutes: 45
     env:
-      VERSION: ${{ github.event.inputs.version || '1.0.0' }}
       PUBLISH_RELEASE: ${{ github.event.inputs.publish_release || 'true' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve iPad version and build number
+        env:
+          VERSION_OVERRIDE: ${{ github.event.inputs.version }}
+        run: |
+          set -euo pipefail
+          PROJECT=PocketChat-iPad/project.yml
+          VERSION=$(awk '$1 == "MARKETING_VERSION:" {gsub(/"/, "", $2); print $2}' "$PROJECT")
+          BUILD_VERSION=$(awk '$1 == "CURRENT_PROJECT_VERSION:" {gsub(/"/, "", $2); print $2}' "$PROJECT")
+          VERSION="${VERSION_OVERRIDE:-$VERSION}"
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ || ! "$BUILD_VERSION" =~ ^[0-9]+$ ]]; then
+            echo "Invalid marketing version or build number" >&2
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "BUILD_VERSION=$BUILD_VERSION" >> "$GITHUB_ENV"
+
+      - name: Test SideStore source maintenance
+        run: python3 scripts/test_update_sidestore_source.py
 
       - name: Inspect macOS, Xcode, and Rust environment
         run: |
@@ -94,6 +119,7 @@ jobs:
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -derivedDataPath "$PWD/DerivedData/ReleaseIPA" \
+            "MARKETING_VERSION=$VERSION" "CURRENT_PROJECT_VERSION=$BUILD_VERSION" \
             "SWIFT_ACTIVE_COMPILATION_CONDITIONS=\$(inherited) POCKET_EXPECT_RUST" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
@@ -121,9 +147,11 @@ jobs:
           lipo -info "$BIN"
           xcrun lipo "$BIN" -verify_arch arm64
           plutil -lint "$APP/Info.plist"
-          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")" = app.pocketchat.PocketChatIPad
           /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$APP/Info.plist"
-          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")" = "$VERSION"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")" = "$BUILD_VERSION"
+          echo "MIN_OS_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")" >> "$GITHUB_ENV"
 
           echo ">>> Verifying Rust UniFFI core is linked"
           if ! LC_ALL=C grep -aFq "Rust Core (UniFFI)" "$BIN"; then
@@ -139,7 +167,8 @@ jobs:
             "$APP"
           codesign --verify --deep --strict --verbose=2 "$APP"
 
-          IPA_NAME="PocketChat-iPad-${VERSION}-arm64.ipa"
+          # Different builds of one marketing version share a tag. Keep each asset addressable.
+          IPA_NAME="PocketChat-iPad-${VERSION}-build${BUILD_VERSION}-arm64.ipa"
           IPA_PATH="$DIST/$IPA_NAME"
           (cd "$STAGE" && zip -qr -9 "$IPA_PATH" Payload)
           unzip -tq "$IPA_PATH"
@@ -168,8 +197,14 @@ jobs:
           TAG="v${VERSION}-ipad"
           TITLE="PocketChat iPad ${VERSION} · 原生 SwiftUI + Rust 共享内核"
           NOTES_FILE="$PWD/dist/release-notes.md"
+          cat > "$PWD/dist/update-notes.txt" <<'EOF'
+          在「外观与设置」中检查更新、查看版本说明，或一键添加 SideStore 源。
+          发现新版本后，可用 SideStore 更新，也可下载 IPA 交给其他签名工具安装。
+          EOF
           sed 's/^          //' > "$NOTES_FILE" <<EOF
           ## 元婴期院士 · PocketChat iPad ${VERSION}（ARM64 \`.ipa\`）
+
+          $(cat "$PWD/dist/update-notes.txt")
 
           - **原生 iPadOS 26 SwiftUI + Liquid Glass**：内置 SymHost 三套实时主题（原装极简浅色 / 曜石深色 / 暖砂创作者 + 跟随系统）、液态玻璃胶囊底栏、Bento 概览与 iPad 三栏工作台。
           - **已内置 Rust 共享内核（\`PocketCore.xcframework\` / UniFFI）**：支持订阅清洗与 Clash YAML 解析、确定性指纹编译与 17 项自检、62 条 \`WKContentRuleList\` 追踪拦截、RFC 6238 TOTP，以及与 Android \`2.5.0\` 互通的 \`PCENV.v2\`（Argon2id + AES-256-GCM）加密环境包导入导出。
@@ -185,7 +220,7 @@ jobs:
           - 文件：\`${IPA_NAME}\`
           - 大小：\`${IPA_BYTES}\` bytes
           - SHA-256：\`${IPA_SHA256}\`
-          - 编译环境：GitHub Actions \`macos-26\`（Xcode 26 + Rust \`aarch64-apple-ios\`）
+          - 构建号：${BUILD_VERSION}（Xcode 26 + Rust \`aarch64-apple-ios\`）
           EOF
 
           if gh release view "$TAG" >/dev/null 2>&1; then
@@ -193,5 +228,31 @@ jobs:
             gh release edit "$TAG" --title "$TITLE" --notes-file "$NOTES_FILE" --latest
           else
             gh release create "$TAG" "$IPA_PATH" "${IPA_PATH}.sha256" \
-              --title "$TITLE" --notes-file "$NOTES_FILE" --latest
+              --target "$GITHUB_SHA" --title "$TITLE" --notes-file "$NOTES_FILE" --latest
           fi
+
+      - name: Update SideStore source on main
+        if: env.PUBLISH_RELEASE == 'true' && github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          # Start from the latest source, isolated from generated Rust and Xcode files.
+          SOURCE_DIR="$RUNNER_TEMP/sidestore-source"
+          git fetch --no-tags origin main
+          git worktree add --detach "$SOURCE_DIR" FETCH_HEAD
+          python3 scripts/update-sidestore-source.py \
+            --output "$SOURCE_DIR/apps.json" \
+            --version "$VERSION" --build-version "$BUILD_VERSION" --min-os-version "$MIN_OS_VERSION" \
+            --size "$IPA_BYTES" --sha256 "$IPA_SHA256" --notes-file "$PWD/dist/update-notes.txt" \
+            --download-url "https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}-ipad/${IPA_NAME}"
+
+          cd "$SOURCE_DIR"
+          git add -- apps.json
+          if git diff --cached --quiet -- apps.json; then
+            echo "SideStore source already current"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update SideStore source apps.json for v${VERSION} [skip ci]" -- apps.json
+          git pull --rebase origin main
+          git push origin HEAD:main

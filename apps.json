@@ -1,0 +1,47 @@
+{
+  "name": "PocketChat iPad",
+  "identifier": "app.pocketchat.ipad.source",
+  "sourceURL": "https://raw.githubusercontent.com/Ararataki-number-one/yuanying-chat-ipad/main/apps.json",
+  "website": "https://github.com/Ararataki-number-one/yuanying-chat-ipad",
+  "iconURL": "https://raw.githubusercontent.com/Ararataki-number-one/yuanying-chat-ipad/main/PocketChat-iPad/PocketChatIPad/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
+  "apps": [
+    {
+      "bundleIdentifier": "app.pocketchat.PocketChatIPad",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "buildVersion": "1",
+          "date": "2026-12-24T03:43:54Z",
+          "localizedDescription": "首个 iPad 版本，支持多环境独立浏览、三套 SymHost 主题和跨平台加密环境迁移。",
+          "downloadURL": "https://github.com/Ararataki-number-one/yuanying-chat-ipad/releases/download/v1.0.0-ipad/PocketChat-iPad-1.0.0-arm64.ipa",
+          "size": 3318654,
+          "sha256": "4ac02e3674be1d51621c4a522f3f635410417d624032840c53c7507f4c581e49",
+          "minOSVersion": "17.0"
+        }
+      ],
+      "name": "PocketChat iPad",
+      "developerName": "PocketChat",
+      "localizedDescription": "原生 iPad 多环境浏览器，支持独立网站数据、代理配置和加密环境迁移。",
+      "iconURL": "https://raw.githubusercontent.com/Ararataki-number-one/yuanying-chat-ipad/main/PocketChat-iPad/PocketChatIPad/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSLocalNetworkUsageDescription": "连接你指定的局域网代理、订阅服务或网页。",
+          "NSFaceIDUsageDescription": "验证本人身份后使用此环境的密码本或管理登录 Cookie。",
+          "NSCameraUsageDescription": "允许经你授权的网站使用相机进行通话或拍照。",
+          "NSMicrophoneUsageDescription": "允许经你授权的网站使用麦克风通话。",
+          "NSPhotoLibraryUsageDescription": "选择要上传到当前网站的照片。"
+        }
+      },
+      "version": "1.0.0",
+      "buildVersion": "1",
+      "versionDate": "2026-12-24T03:43:54Z",
+      "versionDescription": "首个 iPad 版本，支持多环境独立浏览、三套 SymHost 主题和跨平台加密环境迁移。",
+      "downloadURL": "https://github.com/Ararataki-number-one/yuanying-chat-ipad/releases/download/v1.0.0-ipad/PocketChat-iPad-1.0.0-arm64.ipa",
+      "size": 3318654,
+      "sha256": "4ac02e3674be1d51621c4a522f3f635410417d624032840c53c7507f4c581e49",
+      "minOSVersion": "17.0"
+    }
+  ],
+  "news": []
+}

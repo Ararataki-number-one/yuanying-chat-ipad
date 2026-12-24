@@ -297,8 +297,7 @@ export function auditProject() {
       base[variant]['POCKET_SLICE[sdk=iphonesimulator*]'] === 'ios-arm64_x86_64-simulator',
       'device/simulator XCFramework selection ' + variant)
     same(base[variant].SWIFT_INCLUDE_PATHS, [
-      '$(inherited)', '$(SRCROOT)/RustCore/CArgon2/include',
-      '$(SRCROOT)/RustCore/PocketCore.xcframework/$(POCKET_SLICE)/Headers'
+      '$(inherited)', '$(SRCROOT)/RustCore/CArgon2/include'
     ], 'module search paths ' + variant)
   }
   const bundleIDs = new Set()

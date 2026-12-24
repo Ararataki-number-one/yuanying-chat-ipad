@@ -21,6 +21,7 @@ private struct WindowRoot: View {
                                            description: Text(issue + "。原文件已保留，请解锁设备后重启。"))
                 } else {
                     Workbench()
+                        .task(priority: .background) { await workspace.updates.check(automatically: true) }
                 }
             }
             .environment(workspace)

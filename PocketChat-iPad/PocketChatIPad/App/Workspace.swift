@@ -84,6 +84,58 @@ final class BrowserSession {
 }
 
 @MainActor @Observable
+final class UpdateCoordinator {
+    let currentVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "未知"
+    let currentBuild = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "未知"
+    private let lastCheckKey = "updates.lastAttempt"
+    private let cacheKey = "updates.latestRelease"
+    private(set) var latest: AppUpdater.Release?
+    private(set) var isChecking = false
+    private var failure: String?
+
+    var hasUpdate: Bool {
+        guard let latest else { return false }
+        return AppUpdater.isNewer(remoteVersion: latest.version, remoteBuild: latest.buildVersion,
+                                  currentVersion: currentVersion, currentBuild: currentBuild)
+    }
+
+    var status: String {
+        if isChecking { return "检查中…" }
+        if let failure { return failure }
+        guard let latest else { return "尚未检查更新" }
+        return hasUpdate ? "发现新版本 v\(latest.version)" : "已是最新版本"
+    }
+
+    func check(automatically: Bool = false) async {
+        guard !isChecking else { return }
+        let defaults = UserDefaults.standard
+        let now = Date()
+        if automatically {
+            if latest == nil, let data = defaults.data(forKey: cacheKey) {
+                latest = try? JSONDecoder().decode(AppUpdater.Release.self, from: data).validated()
+            }
+            if let last = defaults.object(forKey: lastCheckKey) as? Date,
+               now.timeIntervalSince(last) < 12 * 60 * 60 { return }
+        }
+
+        // Record the attempt before suspension so offline launches are throttled too.
+        defaults.set(now, forKey: lastCheckKey)
+        isChecking = true
+        defer { isChecking = false }
+        do {
+            let release = try await AppUpdater.fetchLatest()
+            latest = release
+            failure = nil
+            defaults.set(try? JSONEncoder().encode(release), forKey: cacheKey)
+        } catch {
+            if !automatically && !Task.isCancelled {
+                failure = (error as? AppUpdater.Failure)?.errorDescription ?? "检查更新失败，请稍后重试。"
+            }
+        }
+    }
+}
+
+@MainActor @Observable
 final class Workspace {
     private let file = URL.applicationSupportDirectory.appending(path: "environments-v1.json")
     private(set) var profiles: [BrowserProfile] = []
@@ -103,6 +155,10 @@ final class Workspace {
     var busy: Set<UUID> = []
     var cookieUpdates: Set<UUID> = []
     let downloads = DownloadShelf()
+    let updates = UpdateCoordinator()
+
+    func checkForUpdates() async { await updates.check() }
+
     var activeCount: Int { sessions.values.filter { !$0.tabs.isEmpty }.count }
     var verifiedCount: Int { profiles.filter { !$0.route.isSystem && sessions[$0.id]?.reading != nil }.count }
 

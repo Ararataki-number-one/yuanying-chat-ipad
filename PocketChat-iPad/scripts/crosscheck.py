@@ -142,6 +142,14 @@ def projects(files):
     check(spec["targets"][APP]["type"] == "application", "XcodeGen app target has incorrect type")
     check(spec["targets"][APP]["platform"] == "iOS", "XcodeGen platform differs")
     check(set(spec["targets"]) == set(targets.values()), "XcodeGen and PBX target lists differ")
+    base = spec["settings"]["base"]
+    for target_id, name in targets.items():
+        configs = objects[objects[target_id]["buildConfigurationList"]]["buildConfigurations"]
+        for config_id in configs:
+            config = objects[config_id]
+            for key in ("MARKETING_VERSION", "CURRENT_PROJECT_VERSION"):
+                check(str(config["buildSettings"][key]) == str(base[key]),
+                      f"{name} {config['name']} {key} differs from project.yml")
     print(f"PASS OpenStep + XcodeGen YAML: {len(objects)} objects, {len(targets)} targets")
 
     schemes = [p for p in files if p.suffix == ".xcscheme" and bundle in p.parents]

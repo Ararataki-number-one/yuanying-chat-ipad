@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct Workbench: View {
     @Environment(Workspace.self) private var w
@@ -158,13 +159,19 @@ private struct EnvironmentSidebar: View {
                         w.show(destination)
                         finish()
                     } label: {
-                        Label(destination.rawValue, systemImage: destination.symbol)
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(w.destination == destination ? p.accent : p.ink)
-                            .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 42, alignment: .leading)
-                            .background(w.destination == destination ? p.accent.opacity(0.1) : Color.clear,
-                                        in: RoundedRectangle(cornerRadius: 13))
-                            .contentShape(Rectangle())
+                        HStack {
+                            Label(destination.rawValue, systemImage: destination.symbol)
+                            if destination == .settings && w.updates.hasUpdate {
+                                Spacer(minLength: 0)
+                                StatusPill("更新", p.accent)
+                            }
+                        }
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(w.destination == destination ? p.accent : p.ink)
+                        .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 42, alignment: .leading)
+                        .background(w.destination == destination ? p.accent.opacity(0.1) : Color.clear,
+                                    in: RoundedRectangle(cornerRadius: 13))
+                        .contentShape(Rectangle())
                     }.buttonStyle(.plain)
                 }
                 Divider().padding(.vertical, 10)
@@ -209,6 +216,99 @@ private struct EnvironmentSidebar: View {
                     .contentShape(Rectangle())
                 }.buttonStyle(.plain)
             }
+        }
+    }
+}
+
+struct AppUpdateCard: View {
+    @Environment(Workspace.self) private var w
+    @Environment(\.palette) private var p
+    @Environment(\.openURL) private var openURL
+    @State private var copied = false
+
+    var body: some View {
+        let updates = w.updates
+        Bento {
+            Label("应用更新与 SideStore 源", systemImage: "arrow.down.circle").font(.headline)
+            actions {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("当前版本 v\(updates.currentVersion)（构建 \(updates.currentBuild)）")
+                        .foregroundStyle(p.sub).monospacedDigit()
+                    HStack {
+                        if updates.isChecking { ProgressView().controlSize(.small) }
+                        Text(updates.status).fontWeight(.medium)
+                            .foregroundStyle(updates.hasUpdate ? p.accent : p.ink)
+                    }
+                }
+                Button("检查更新", systemImage: "arrow.clockwise") {
+                    Task { await w.checkForUpdates() }
+                }
+                .buttonStyle(.bordered).disabled(updates.isChecking)
+            }
+            if let release = updates.latest {
+                Divider()
+                Text(details(release)).font(.caption.monospacedDigit()).foregroundStyle(p.sub)
+                if !release.localizedDescription.isEmpty {
+                    Text(release.localizedDescription).lineLimit(4)
+                }
+                if updates.hasUpdate {
+                    actions {
+                        Button("用 SideStore 一键更新", systemImage: "arrow.down.app") {
+                            openURL(AppUpdater.sidestoreInstallURL(ipaURL: release.downloadURL)) { opened in
+                                if !opened { w.notice = "无法打开 SideStore。可在 Safari 下载 .ipa 后手动安装。" }
+                            }
+                        }.buttonStyle(.borderedProminent)
+                        Button("在 Safari 下载 .ipa", systemImage: "safari") {
+                            openURL(release.downloadURL) { opened in
+                                if !opened { openURL(AppUpdater.releasesURL) }
+                            }
+                        }.buttonStyle(.bordered)
+                    }
+                }
+            }
+            Divider()
+            actions {
+                Button("一键添加 SideStore 更新源", systemImage: "plus.circle") {
+                    addSource(AppUpdater.sidestoreAddSourceURL(sourceURL: AppUpdater.sourceURL))
+                }
+                Button(copied ? "已复制更新源链接" : "复制更新源链接", systemImage: copied ? "checkmark" : "doc.on.doc") {
+                    UIPasteboard.general.string = AppUpdater.sourceURL.absoluteString
+                    copied = true
+                }
+            }
+            .task(id: copied) {
+                guard copied else { return }
+                try? await Task.sleep(for: .seconds(2))
+                copied = false
+            }
+            actions {
+                let altStore = AppUpdater.altstoreAddSourceURL(sourceURL: AppUpdater.sourceURL)
+                if UIApplication.shared.canOpenURL(altStore) {
+                    Button("添加到 AltStore") { addSource(altStore) }
+                }
+                Button("GitHub 发布页", systemImage: "arrow.up.right") { openURL(AppUpdater.releasesURL) }
+            }.font(.footnote)
+        }
+        .font(.subheadline).buttonBorderShape(.capsule)
+    }
+
+    private func actions<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 14, content: content).fixedSize(horizontal: true, vertical: false)
+            VStack(alignment: .leading, spacing: 10, content: content)
+        }
+    }
+
+    private func details(_ release: AppUpdater.Release) -> String {
+        let build = release.buildVersion.map { "（构建 \($0)）" } ?? ""
+        let size = (Double(release.size) / 1_000_000).formatted(.number.precision(.fractionLength(2)))
+        let checksum = release.sha256.map { " · SHA-256 \($0.prefix(12))…" } ?? ""
+        return "v\(release.version)\(build) · \(size) MB\(checksum)"
+    }
+
+    private func addSource(_ url: URL) {
+        openURL(url) { opened in
+            if !opened { w.notice = "无法打开商店。请复制更新源链接，在 SideStore 或 AltStore 中手动添加。" }
         }
     }
 }

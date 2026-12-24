@@ -188,6 +188,7 @@ struct SettingsPanel: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
+                AppUpdateCard()
                 Bento {
                     Label("引擎状态", systemImage: "cpu").font(.headline)
                     StatusPill(RustCoreBridge.engineName, p.accent)

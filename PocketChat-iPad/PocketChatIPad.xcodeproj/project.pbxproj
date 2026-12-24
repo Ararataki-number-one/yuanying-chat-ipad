@@ -42,6 +42,10 @@
 			isa = PBXBuildFile;
 			fileRef = 3662314B8AA2DF798B3E2A75;
 		};
+		70D96EA539BC1D6FC6613CE7 = {
+			isa = PBXBuildFile;
+			fileRef = 895F2A48F3D45AB7532A3996;
+		};
 		89840AFA8599EB369508F65E = {
 			isa = PBXBuildFile;
 			fileRef = 9100C7E94DB13DAA55C1E7B5;
@@ -133,6 +137,10 @@
 		06F870EAB5D4CB2A6D8A4F2D = {
 			isa = PBXBuildFile;
 			fileRef = 7F9EC11D4309BA4B6ACD3142;
+		};
+		9083601FF13C6B81BC060B60 = {
+			isa = PBXBuildFile;
+			fileRef = B8B3FE5A0F412CA648424D89;
 		};
 		F0B3B2D000B8B08B6625017E = {
 			isa = PBXBuildFile;
@@ -235,6 +243,12 @@
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = NetworkBridge.swift;
+			sourceTree = "<group>";
+		};
+		895F2A48F3D45AB7532A3996 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = AppUpdater.swift;
 			sourceTree = "<group>";
 		};
 		9100C7E94DB13DAA55C1E7B5 = {
@@ -387,6 +401,12 @@
 			path = Workbench.swift;
 			sourceTree = "<group>";
 		};
+		B8B3FE5A0F412CA648424D89 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = AppUpdaterTests.swift;
+			sourceTree = "<group>";
+		};
 		C53DA5C162DD3599EB317631 = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -480,6 +500,7 @@
 		1B6C90A164AE7A44859DA28C = {
 			isa = PBXGroup;
 			children = (
+				895F2A48F3D45AB7532A3996,
 				9100C7E94DB13DAA55C1E7B5,
 				B50E04F4265EE7F049FBE41B,
 				F4BBF07CF761755E1CA013E6,
@@ -557,6 +578,7 @@
 		0993F3445EB8B698D023CB7C = {
 			isa = PBXGroup;
 			children = (
+				B8B3FE5A0F412CA648424D89,
 				C53DA5C162DD3599EB317631,
 				5BB49E7BE8277B9BC8C8EC72,
 				79BE4B911B822A2972A05BC4,
@@ -699,6 +721,7 @@
 				053D24498A57047066DA9B94,
 				BAD35BEC6F889F048CD9427F,
 				A63F4C2CE9A360436F17CE05,
+				70D96EA539BC1D6FC6613CE7,
 				89840AFA8599EB369508F65E,
 				2489B52D27802CF98ED20BE9,
 				5D31CE737FF66BDF7E80B178,
@@ -727,6 +750,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9083601FF13C6B81BC060B60,
 				F0B3B2D000B8B08B6625017E,
 				7DF4C032FB8365E4AA4A33B2,
 				D64B482C34793A39292234F9,
@@ -752,9 +776,9 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = app.pocketchat.PocketChatIPad;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -777,9 +801,9 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = app.pocketchat.PocketChatIPad;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -802,9 +826,9 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = app.pocketchat.PocketBrowserCoreTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -826,9 +850,9 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = app.pocketchat.PocketBrowserCoreTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
