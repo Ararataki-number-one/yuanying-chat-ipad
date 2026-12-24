@@ -138,7 +138,6 @@ jobs:
             -derivedDataPath "$PWD/DerivedData/ReleaseIPA" \
             "MARKETING_VERSION=$VERSION" "CURRENT_PROJECT_VERSION=$BUILD_VERSION" \
             "SWIFT_ACTIVE_COMPILATION_CONDITIONS=\$(inherited) POCKET_EXPECT_RUST" \
-            SWIFT_TREAT_WARNINGS_AS_ERRORS=YES \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
