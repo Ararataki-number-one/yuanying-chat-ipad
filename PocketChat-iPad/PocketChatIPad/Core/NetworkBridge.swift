@@ -4,9 +4,13 @@ import Network
 import WebKit
 
 struct ExitReading: Sendable {
-    let ip: String
+    let countryCode: String
     let region: String
     let milliseconds: Int
+
+    var diagnosticSummary: String {
+        RustCoreBridge.sanitizeDiagnosticText(raw: "出口 · \(region) · \(milliseconds) ms")
+    }
 }
 
 private struct ProxyLogin: Codable {
@@ -92,9 +96,15 @@ enum NetworkBridge {
               let location = lines.first(where: { $0.hasPrefix("loc=") }) else { throw NetworkIssue.trace }
         let ip = String(address.dropFirst(3))
         let code = String(location.dropFirst(4))
-        guard IPv4Address(ip) != nil || IPv6Address(ip) != nil, code.count == 2 else { throw NetworkIssue.trace }
-        let region = Locale.current.localizedString(forRegionCode: code) ?? code
-        return ExitReading(ip: ip, region: region, milliseconds: ms)
+        guard IPv4Address(ip) != nil || IPv6Address(ip) != nil,
+              code.utf8.count == 2, code.utf8.allSatisfy({ (65...90).contains($0) }) else {
+            throw NetworkIssue.trace
+        }
+        // Validate the trace, then discard the address. The country is measured independently
+        // from the subscription tag, which is only a hint from the node's name and host.
+        let locationHint = RustCoreBridge.classifyNodeRegion(name: code, host: "")
+        let region = locationHint.code == "UN" ? (Locale(identifier: "zh_CN").localizedString(forRegionCode: code) ?? code) : locationHint.label
+        return ExitReading(countryCode: code, region: region, milliseconds: ms)
     }
 }
 

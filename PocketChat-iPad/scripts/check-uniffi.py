@@ -7,6 +7,7 @@ cargo build -p pocket-core. No external network, Swift runtime or pip dependenci
 import argparse
 import ctypes as c
 import gzip
+import hashlib
 import http.server
 import io
 import json
@@ -15,8 +16,10 @@ from pathlib import Path
 import re
 import struct
 import sys
+import tempfile
 import textwrap
 import threading
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 BINDINGS = ROOT / "RustCore"
@@ -43,21 +46,22 @@ class Core:
         contract = int(re.search(r"let bindings_contract_version = (\d+)", swift)[1])
         assert contract == 30 == bind("ffi_pocket_core_uniffi_contract_version", c.c_uint32)()
         checks = dict(re.findall(r"uniffi_pocket_core_checksum_func_(\w+)\(\) != (\d+)", swift))
-        assert len(checks) == 15
+        assert len(checks) == 31
         for name, expected in checks.items():
             assert bind("uniffi_pocket_core_checksum_func_" + name, c.c_uint16)() == int(expected), name
 
         status = c.POINTER(Status)
         self.alloc = bind("ffi_pocket_core_rustbuffer_alloc", Buffer, [c.c_uint64, status])
         self.free = bind("ffi_pocket_core_rustbuffer_free", None, [Buffer, status])
-        types = {"RustBuffer": Buffer, "uint64_t": c.c_uint64, "int8_t": c.c_int8}
+        types = {"RustBuffer": Buffer, "uint64_t": c.c_uint64, "int8_t": c.c_int8,
+                 "int64_t": c.c_int64, "uint32_t": c.c_uint32}
         header = (BINDINGS / "PocketCoreFFI.h").read_text(encoding="utf-8")
         self.functions, self.called = {}, set()
-        for result, name, args in re.findall(r"(\w+) uniffi_pocket_core_fn_func_(\w+)\((.*?), RustCallStatus", header):
-            inputs = [types[arg.split()[0]] for arg in args.split(",")]
+        for result, name, args in re.findall(r"(\w+) uniffi_pocket_core_fn_func_(\w+)\((.*?)RustCallStatus", header):
+            inputs = [types[arg.split()[0]] for arg in args.split(",") if arg.strip()]
             self.functions[name] = bind("uniffi_pocket_core_fn_func_" + name, types[result], inputs + [status])
         assert self.functions.keys() == checks.keys()
-        print("PASS UniFFI contract 30, 15 Swift checksums and C exports")
+        print(f"PASS UniFFI contract {contract}, {len(checks)} Swift checksums and C exports")
 
     def lower(self, value):
         # Rust takes ownership of every input. Use its allocator for each call.
@@ -98,6 +102,73 @@ def u32(value):
 
 def prefixed(data):
     return u32(len(data)) + data
+
+
+def memory(call):
+    modules = (b"subscription", b"fingerprint", b"vault", b"adblock", b"memory_store",
+               b"routing", b"transfer", b"cookie_engine")
+    assert call("core_version") == prefixed(b"0.2.0") + u32(len(modules)) + b"".join(map(prefixed, modules))
+    with tempfile.TemporaryDirectory() as folder:
+        db = str(Path(folder) / "test.sqlite3").encode()
+        fields = [b"i", b"e", b"note", b"Pocket", b"", "留白记忆搜索".encode(), b""]
+        item = b"".join(map(prefixed, fields)) + struct.pack(">q?", 1700000000, True)
+        assert call("memory_upsert_item", db, item) == 1
+        for query in ("记忆", "白记忆 pocket", "Pocket"):
+            assert call("memory_search", db, b"\0", b"\1" + prefixed(b"note"), query.encode(), 5) == u32(1) + item
+        assert call("memory_stats", db, b"\0")[:8] == struct.pack(">Q", 1)
+        assert call("memory_delete_item", db, b"i") == 1
+        assert call("memory_search", db, b"\0", b"\0", b"Pocket", 5) == u32(0)
+    print("PASS Core 0.2.0, 8 modules, SQLite FTS5 CJK + English, stats and deletion")
+
+
+def routing(call):
+    assert call("classify_node_region", b"Tokyo", b"") == prefixed(b"JP") + prefixed("日本".encode())
+    candidates = b'[{"name":"US"},{"name":"Tokyo","verified":true}]'
+    assert call("rank_proxy_candidates", candidates, b"\0")[:8] == u32(2) + u32(1)
+    assert call("evaluate_dns_leak_risk", u32(0), 1, 0, b"\1"+prefixed(b"JP"),
+                b"\1"+prefixed(b"US")).startswith(prefixed(b"leak"))
+    assert call("sanitize_diagnostic_text", b"192.0.2.1 token=sample") == b"[REDACTED] token=[REDACTED]"
+    probes = [
+        b"Cookie: session=private-one; foo=private-two\r\n\tprivate-folded",
+        b"Authorization: Bearer private-three",
+        b"https://" + b"private-user:private-pass@node.example.org/sub/private-link",
+        b'{"apiKey":"private value","pwd":"private-four"}',
+        b"secret: |\n  private-five\n  private-six",
+        b"[2001:db8::8]:80 ::ffff:192.0.2.10 203.0.113.48:443",
+    ]
+    for probe in probes:
+        safe = call("sanitize_diagnostic_text", probe)
+        assert b"[REDACTED]" in safe and not any(token in safe for token in
+                                                (b"private", b"db8", b"192.0.", b"203.0.", b"ffff"))
+    print("PASS region, ranking, DNS assessment and redaction")
+
+
+def cookies(call):
+    origin = b"https://example.org"
+    assert call("vault_origin_matches", origin, origin + b":443/path") == 1
+    assert call("vault_origin_matches", origin, origin + b":444/path") == 0
+    assert call("vault_origin_matches", origin, origin + b".example.net") == 0
+    cookie = call("parse_set_cookie_header", b"name=value; Path=/; Secure", origin, 1)
+    call("parse_set_cookie_header", b"name=value; Domain=example.net", origin, 1, error=9)
+    jar = b'[{"name":"name","value":"value","domain":"example.org","path":"/","secure":true}]'
+    assert call("filter_cookies_for_url", jar, origin, 1) == u32(1) + cookie
+    assert call("filter_cookies_for_url", jar, b"http://example.org", 1) == u32(0)
+    assert call("merge_cookie_sets", jar, jar, 10) == u32(1) + cookie
+    print("PASS strict origin, Set-Cookie validation, secure scope and merge")
+
+
+def transfer(call):
+    assert call("plan_download_ranges", 8, 4, b"[[0,3]]") == u32(1) + struct.pack(">QQ", 4, 7)
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "test.zip"
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("data", b"x" * 262144)
+            info = archive.getinfo("data")
+        manifest = json.dumps([dict(name=info.filename, crc32=info.CRC, compressedSize=info.compress_size,
+                                    uncompressedSize=info.file_size, method=info.compress_type)]).encode()
+        assert call("plan_zip_reuse", str(path).encode(), manifest)[:4] == u32(1)
+        assert call("sha256_file_hex", str(path).encode()) == hashlib.sha256(path.read_bytes()).hexdigest().encode()
+    print("PASS byte ranges, ZIP reuse plan and file digest")
 
 
 def subscriptions(call):
@@ -220,7 +291,7 @@ if __name__ == "__main__":
     filename = {"win32": "pocket_core.dll", "darwin": "libpocket_core.dylib"}.get(sys.platform, "libpocket_core.so")
     parser.add_argument("library", type=Path, nargs="?", default=core / "target/debug" / filename)
     api = Core(parser.parse_args().library)
-    for test in (subscriptions, vault, fingerprint, rules):
+    for test in (memory, routing, cookies, transfer, subscriptions, vault, fingerprint, rules):
         test(api)
     assert api.called == api.functions.keys()
-    print("PASS all 15 host ABI calls. Xcode, Swift and WebKit execution require Apple platform tests.")
+    print(f"PASS all {len(api.called)} host ABI calls. Xcode, Swift and WebKit execution require Apple platform tests.")

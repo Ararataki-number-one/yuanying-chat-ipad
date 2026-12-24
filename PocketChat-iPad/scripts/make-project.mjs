@@ -122,9 +122,9 @@ function configurationList(owner) {
       ...shared, ...(name === 'Debug' ? debug : release)
     } : {
       CODE_SIGN_STYLE: 'Automatic',
-      CURRENT_PROJECT_VERSION: 2,
+      CURRENT_PROJECT_VERSION: 3,
       IPHONEOS_DEPLOYMENT_TARGET: '17.0',
-      MARKETING_VERSION: '1.0.1',
+      MARKETING_VERSION: '1.1.0',
       PRODUCT_BUNDLE_IDENTIFIER: 'app.pocketchat.' + owner,
       PRODUCT_NAME: '$(TARGET_NAME)',
       SUPPORTED_PLATFORMS: 'iphoneos iphonesimulator',

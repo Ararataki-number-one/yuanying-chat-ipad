@@ -55,6 +55,7 @@ final class BrowserTab: NSObject, WKNavigationDelegate, WKUIDelegate {
     @ObservationIgnored private var subscriptions = Set<AnyCancellable>()
     var onNewTab: ((URLRequest) -> Void)?
     var onNavigation: (() -> Void)?
+    var onVisit: ((URL, String) -> Void)?
     var title = "新标签页"
     var address = ""
     var back = false
@@ -114,7 +115,9 @@ final class BrowserTab: NSObject, WKNavigationDelegate, WKUIDelegate {
                 else { webView.loadHTMLString("<!doctype html><title>新标签页</title>", baseURL: nil) }
                 queued = nil
             } catch {
-                if token == rulesToken { self.error = "拦截规则编译失败。\(error.localizedDescription)" }
+                if token == rulesToken {
+                    self.error = RustCoreBridge.sanitizeDiagnosticText(raw: "拦截规则编译失败。\(error.localizedDescription)")
+                }
             }
         }
     }
@@ -152,6 +155,7 @@ final class BrowserTab: NSObject, WKNavigationDelegate, WKUIDelegate {
         subscriptions.removeAll()
         onNewTab = nil
         onNavigation = nil
+        onVisit = nil
         thumbnail = nil
     }
 
@@ -242,6 +246,7 @@ final class BrowserTab: NSObject, WKNavigationDelegate, WKUIDelegate {
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         failedRequest = nil
         ready = true
+        if !closed, let url = webView.url { onVisit?(url, webView.title ?? "") }
         capture()
     }
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { fail(error) }
@@ -255,7 +260,7 @@ final class BrowserTab: NSObject, WKNavigationDelegate, WKUIDelegate {
     private func fail(_ problem: Error) {
         let failure = problem as NSError
         if failure.code == NSURLErrorCancelled || (failure.domain == "WebKitErrorDomain" && failure.code == 102) { return }
-        error = problem.localizedDescription
+        error = RustCoreBridge.sanitizeDiagnosticText(raw: problem.localizedDescription)
     }
 }
 

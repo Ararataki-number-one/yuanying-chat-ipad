@@ -53,8 +53,12 @@ else
     echo '检查 Swift Fallback 工程'
 fi
 
-echo '运行 macOS Swift Package 核心测试（Swift Fallback）'
-xcrun swift test -Xswiftc -warnings-as-errors -Xswiftc -DPOCKET_EXPECT_SWIFT
+host_engine=POCKET_EXPECT_SWIFT
+if compgen -G "$bundle/macos-*/libpocket_core.a" >/dev/null; then
+    host_engine=POCKET_EXPECT_RUST
+fi
+echo "运行 macOS Swift Package 核心测试（$host_engine）"
+xcrun swift test -Xswiftc -warnings-as-errors -Xswiftc "-D$host_engine"
 
 common=(
     -project "$project"
@@ -86,8 +90,10 @@ if [[ $expected == POCKET_EXPECT_RUST ]]; then
     # Rebuild from a separate, binary-free source tree. Never move the active
     # framework, change the user's scheme or clear shared DerivedData.
     echo '在独立目录内复验无 Rust 的应用、测试包和设备归档配置'
-    scratch="$(mktemp -d "$PWD/DerivedData/verify-swift.XXXXXXXX")"
-    trap 'rm -rf -- "$scratch"' EXIT
+    workspace="$(mktemp -d "$PWD/DerivedData/verify-swift.XXXXXXXX")"
+    trap 'rm -rf -- "$workspace"' EXIT
+    scratch="$workspace/PocketChat-iPad"
+    cp ../apps.json "$workspace/"
     mkdir -p "$scratch/$project" "$scratch/RustCore" "$scratch/scripts"
     cp -R "$project/project.pbxproj" "$project/xcshareddata" "$scratch/$project/"
     cp -R "$scheme" Tests Package.swift "$scratch/"

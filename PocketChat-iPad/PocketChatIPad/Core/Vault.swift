@@ -100,7 +100,9 @@ struct SavedLogin: Identifiable, Codable, Sendable {
     @MainActor
     func fill(_ web: WKWebView?) async throws {
         guard let web, !password.isEmpty, !web.isLoading, web.hasOnlySecureContent,
-              let url = web.url, VaultOrigin.parse(url.absoluteString) == origin else { throw LoginIssue.origin }
+              let url = web.url, VaultOrigin.parse(url.absoluteString) == origin,
+              RustCoreBridge.vaultOriginMatches(savedOrigin: origin, currentUrl: url.absoluteString)
+        else { throw LoginIssue.origin }
         // Never interpolate secrets or install a persistent script. Check the live document again
         // after the native URL check, in an isolated world on the main frame only.
         let script = """

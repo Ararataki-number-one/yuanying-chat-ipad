@@ -267,7 +267,7 @@ struct DownloadSection: View {
             Button("删除", role: .destructive) {
                 guard workspace.current.id == item.profile else { return }
                 do { try shelf.remove(item) }
-                catch { workspace.notice = error.localizedDescription }
+                catch { workspace.notice = RustCoreBridge.sanitizeDiagnosticText(raw: error.localizedDescription) }
             }
         } message: { item in Text(item.filename) }
     }

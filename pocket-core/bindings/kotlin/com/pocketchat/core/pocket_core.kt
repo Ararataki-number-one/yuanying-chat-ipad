@@ -635,15 +635,39 @@ internal object IntegrityCheckingUniffiLib {
         uniffiCheckContractApiVersion(this)
         uniffiCheckApiChecksums(this)
     }
+    external fun uniffi_pocket_core_checksum_func_core_version(
+    ): Int
     external fun uniffi_pocket_core_checksum_func_compile_webkit_content_rules(
     ): Int
     external fun uniffi_pocket_core_checksum_func_should_block_request(
+    ): Int
+    external fun uniffi_pocket_core_checksum_func_filter_cookies_for_url(
+    ): Int
+    external fun uniffi_pocket_core_checksum_func_merge_cookie_sets(
+    ): Int
+    external fun uniffi_pocket_core_checksum_func_parse_set_cookie_header(
     ): Int
     external fun uniffi_pocket_core_checksum_func_compile_injection_script(
     ): Int
     external fun uniffi_pocket_core_checksum_func_evaluate_self_check(
     ): Int
     external fun uniffi_pocket_core_checksum_func_generate_random_profile(
+    ): Int
+    external fun uniffi_pocket_core_checksum_func_memory_delete_item(
+    ): Int
+    external fun uniffi_pocket_core_checksum_func_memory_search(
+    ): Int
+    external fun uniffi_pocket_core_checksum_func_memory_stats(
+    ): Int
+    external fun uniffi_pocket_core_checksum_func_memory_upsert_item(
+    ): Int
+    external fun uniffi_pocket_core_checksum_func_classify_node_region(
+    ): Int
+    external fun uniffi_pocket_core_checksum_func_evaluate_dns_leak_risk(
+    ): Int
+    external fun uniffi_pocket_core_checksum_func_rank_proxy_candidates(
+    ): Int
+    external fun uniffi_pocket_core_checksum_func_sanitize_diagnostic_text(
     ): Int
     external fun uniffi_pocket_core_checksum_func_default_subscription_name(
     ): Int
@@ -655,6 +679,12 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_pocket_core_checksum_func_parse_clash_yaml(
     ): Int
+    external fun uniffi_pocket_core_checksum_func_plan_download_ranges(
+    ): Int
+    external fun uniffi_pocket_core_checksum_func_plan_zip_reuse(
+    ): Int
+    external fun uniffi_pocket_core_checksum_func_sha256_file_hex(
+    ): Int
     external fun uniffi_pocket_core_checksum_func_cookies_json_to_netscape(
     ): Int
     external fun uniffi_pocket_core_checksum_func_cookies_netscape_to_json(
@@ -664,6 +694,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_pocket_core_checksum_func_open_environment_bundle(
     ): Int
     external fun uniffi_pocket_core_checksum_func_seal_environment_bundle(
+    ): Int
+    external fun uniffi_pocket_core_checksum_func_vault_origin_matches(
     ): Int
     external fun ffi_pocket_core_uniffi_contract_version(
     ): Int
@@ -678,140 +710,172 @@ internal object UniffiLib {
         Native.register(UniffiLib::class.java, findLibraryName(componentName = "pocket_core"))
 
     }
-    external fun uniffi_pocket_core_fn_func_compile_webkit_content_rules(`whitelistHosts`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
-    ): RustBuffer.ByValue
-    external fun uniffi_pocket_core_fn_func_should_block_request(`requestUrl`: RustBuffer.ByValue,`pageHost`: RustBuffer.ByValue,`whitelistHosts`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
-    ): Byte
-    external fun uniffi_pocket_core_fn_func_compile_injection_script(`profile`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
-    ): RustBuffer.ByValue
-    external fun uniffi_pocket_core_fn_func_evaluate_self_check(`profile`: RustBuffer.ByValue,`observedJson`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
-    ): RustBuffer.ByValue
-    external fun uniffi_pocket_core_fn_func_generate_random_profile(`osPreset`: RustBuffer.ByValue,`seed`: Long,uniffi_out_err: UniffiRustCallStatus,
-    ): RustBuffer.ByValue
-    external fun uniffi_pocket_core_fn_func_default_subscription_name(`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
-    ): RustBuffer.ByValue
-    external fun uniffi_pocket_core_fn_func_extract_single_subscription_url(`raw`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
-    ): RustBuffer.ByValue
-    external fun uniffi_pocket_core_fn_func_fetch_subscription(`url`: RustBuffer.ByValue,`timeoutMs`: Long,`maxBytes`: Long,uniffi_out_err: UniffiRustCallStatus,
-    ): RustBuffer.ByValue
-    external fun uniffi_pocket_core_fn_func_normalize_subscription_url(`raw`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
-    ): RustBuffer.ByValue
-    external fun uniffi_pocket_core_fn_func_parse_clash_yaml(`yamlBytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
-    ): RustBuffer.ByValue
-    external fun uniffi_pocket_core_fn_func_cookies_json_to_netscape(`cookiesJson`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
-    ): RustBuffer.ByValue
-    external fun uniffi_pocket_core_fn_func_cookies_netscape_to_json(`netscape`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
-    ): RustBuffer.ByValue
-    external fun uniffi_pocket_core_fn_func_generate_totp(`secretBase32`: RustBuffer.ByValue,`unixSeconds`: Long,uniffi_out_err: UniffiRustCallStatus,
-    ): RustBuffer.ByValue
-    external fun uniffi_pocket_core_fn_func_open_environment_bundle(`sealedText`: RustBuffer.ByValue,`passphrase`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
-    ): RustBuffer.ByValue
-    external fun uniffi_pocket_core_fn_func_seal_environment_bundle(`bundleJson`: RustBuffer.ByValue,`passphrase`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
-    ): RustBuffer.ByValue
-    external fun ffi_pocket_core_rustbuffer_alloc(`size`: Long,uniffi_out_err: UniffiRustCallStatus,
-    ): RustBuffer.ByValue
-    external fun ffi_pocket_core_rustbuffer_from_bytes(`bytes`: ForeignBytes.ByValue,uniffi_out_err: UniffiRustCallStatus,
-    ): RustBuffer.ByValue
-    external fun ffi_pocket_core_rustbuffer_free(`buf`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
-    ): Unit
-    external fun ffi_pocket_core_rustbuffer_reserve(`buf`: RustBuffer.ByValue,`additional`: Long,uniffi_out_err: UniffiRustCallStatus,
-    ): RustBuffer.ByValue
-    external fun ffi_pocket_core_rust_future_poll_u8(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_cancel_u8(`handle`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_free_u8(`handle`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_complete_u8(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
-    ): Int
-    external fun ffi_pocket_core_rust_future_poll_i8(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_cancel_i8(`handle`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_free_i8(`handle`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_complete_i8(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
-    ): Byte
-    external fun ffi_pocket_core_rust_future_poll_u16(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_cancel_u16(`handle`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_free_u16(`handle`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_complete_u16(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
-    ): Int
-    external fun ffi_pocket_core_rust_future_poll_i16(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_cancel_i16(`handle`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_free_i16(`handle`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_complete_i16(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
-    ): Short
-    external fun ffi_pocket_core_rust_future_poll_u32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_cancel_u32(`handle`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_free_u32(`handle`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_complete_u32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
-    ): Int
-    external fun ffi_pocket_core_rust_future_poll_i32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_cancel_i32(`handle`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_free_i32(`handle`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_complete_i32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
-    ): Int
-    external fun ffi_pocket_core_rust_future_poll_u64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_cancel_u64(`handle`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_free_u64(`handle`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_complete_u64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
-    ): Long
-    external fun ffi_pocket_core_rust_future_poll_i64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_cancel_i64(`handle`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_free_i64(`handle`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_complete_i64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
-    ): Long
-    external fun ffi_pocket_core_rust_future_poll_f32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_cancel_f32(`handle`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_free_f32(`handle`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_complete_f32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
-    ): Float
-    external fun ffi_pocket_core_rust_future_poll_f64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_cancel_f64(`handle`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_free_f64(`handle`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_complete_f64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
-    ): Double
-    external fun ffi_pocket_core_rust_future_poll_rust_buffer(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_cancel_rust_buffer(`handle`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_free_rust_buffer(`handle`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_complete_rust_buffer(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
-    ): RustBuffer.ByValue
-    external fun ffi_pocket_core_rust_future_poll_void(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_cancel_void(`handle`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_free_void(`handle`: Long,
-    ): Unit
-    external fun ffi_pocket_core_rust_future_complete_void(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
-    ): Unit
+    external fun uniffi_pocket_core_fn_func_core_version(uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun uniffi_pocket_core_fn_func_compile_webkit_content_rules(`whitelistHosts`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun uniffi_pocket_core_fn_func_should_block_request(`requestUrl`: RustBuffer.ByValue,`pageHost`: RustBuffer.ByValue,`whitelistHosts`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+): Byte
+external fun uniffi_pocket_core_fn_func_filter_cookies_for_url(`cookiesJson`: RustBuffer.ByValue,`targetUrl`: RustBuffer.ByValue,`nowEpochSecs`: Long,uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun uniffi_pocket_core_fn_func_merge_cookie_sets(`existingJson`: RustBuffer.ByValue,`incomingJson`: RustBuffer.ByValue,`maxCount`: Int,uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun uniffi_pocket_core_fn_func_parse_set_cookie_header(`header`: RustBuffer.ByValue,`requestUrl`: RustBuffer.ByValue,`nowEpochSecs`: Long,uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun uniffi_pocket_core_fn_func_compile_injection_script(`profile`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun uniffi_pocket_core_fn_func_evaluate_self_check(`profile`: RustBuffer.ByValue,`observedJson`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun uniffi_pocket_core_fn_func_generate_random_profile(`osPreset`: RustBuffer.ByValue,`seed`: Long,uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun uniffi_pocket_core_fn_func_memory_delete_item(`dbPath`: RustBuffer.ByValue,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+): Byte
+external fun uniffi_pocket_core_fn_func_memory_search(`dbPath`: RustBuffer.ByValue,`envIdOpt`: RustBuffer.ByValue,`kindOpt`: RustBuffer.ByValue,`query`: RustBuffer.ByValue,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun uniffi_pocket_core_fn_func_memory_stats(`dbPath`: RustBuffer.ByValue,`envIdOpt`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun uniffi_pocket_core_fn_func_memory_upsert_item(`dbPath`: RustBuffer.ByValue,`item`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+): Byte
+external fun uniffi_pocket_core_fn_func_classify_node_region(`name`: RustBuffer.ByValue,`host`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun uniffi_pocket_core_fn_func_evaluate_dns_leak_risk(`dnsServers`: RustBuffer.ByValue,`proxyActive`: Byte,`dohEnabled`: Byte,`observedExitCountry`: RustBuffer.ByValue,`dnsResolverCountry`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun uniffi_pocket_core_fn_func_rank_proxy_candidates(`candidatesJson`: RustBuffer.ByValue,`preferredRegionOpt`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun uniffi_pocket_core_fn_func_sanitize_diagnostic_text(`raw`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun uniffi_pocket_core_fn_func_default_subscription_name(`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun uniffi_pocket_core_fn_func_extract_single_subscription_url(`raw`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun uniffi_pocket_core_fn_func_fetch_subscription(`url`: RustBuffer.ByValue,`timeoutMs`: Long,`maxBytes`: Long,uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun uniffi_pocket_core_fn_func_normalize_subscription_url(`raw`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun uniffi_pocket_core_fn_func_parse_clash_yaml(`yamlBytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun uniffi_pocket_core_fn_func_plan_download_ranges(`totalBytes`: Long,`chunkBytes`: Long,`completedRangesJson`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun uniffi_pocket_core_fn_func_plan_zip_reuse(`baselineZipPath`: RustBuffer.ByValue,`targetManifestEntriesJson`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun uniffi_pocket_core_fn_func_sha256_file_hex(`path`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun uniffi_pocket_core_fn_func_cookies_json_to_netscape(`cookiesJson`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun uniffi_pocket_core_fn_func_cookies_netscape_to_json(`netscape`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun uniffi_pocket_core_fn_func_generate_totp(`secretBase32`: RustBuffer.ByValue,`unixSeconds`: Long,uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun uniffi_pocket_core_fn_func_open_environment_bundle(`sealedText`: RustBuffer.ByValue,`passphrase`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun uniffi_pocket_core_fn_func_seal_environment_bundle(`bundleJson`: RustBuffer.ByValue,`passphrase`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun uniffi_pocket_core_fn_func_vault_origin_matches(`savedOrigin`: RustBuffer.ByValue,`currentUrl`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+): Byte
+external fun ffi_pocket_core_rustbuffer_alloc(`size`: Long,uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun ffi_pocket_core_rustbuffer_from_bytes(`bytes`: ForeignBytes.ByValue,uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun ffi_pocket_core_rustbuffer_free(`buf`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+): Unit
+external fun ffi_pocket_core_rustbuffer_reserve(`buf`: RustBuffer.ByValue,`additional`: Long,uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun ffi_pocket_core_rust_future_poll_u8(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_cancel_u8(`handle`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_free_u8(`handle`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_complete_u8(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+): Int
+external fun ffi_pocket_core_rust_future_poll_i8(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_cancel_i8(`handle`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_free_i8(`handle`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_complete_i8(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+): Byte
+external fun ffi_pocket_core_rust_future_poll_u16(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_cancel_u16(`handle`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_free_u16(`handle`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_complete_u16(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+): Int
+external fun ffi_pocket_core_rust_future_poll_i16(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_cancel_i16(`handle`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_free_i16(`handle`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_complete_i16(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+): Short
+external fun ffi_pocket_core_rust_future_poll_u32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_cancel_u32(`handle`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_free_u32(`handle`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_complete_u32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+): Int
+external fun ffi_pocket_core_rust_future_poll_i32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_cancel_i32(`handle`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_free_i32(`handle`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_complete_i32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+): Int
+external fun ffi_pocket_core_rust_future_poll_u64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_cancel_u64(`handle`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_free_u64(`handle`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_complete_u64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+): Long
+external fun ffi_pocket_core_rust_future_poll_i64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_cancel_i64(`handle`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_free_i64(`handle`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_complete_i64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+): Long
+external fun ffi_pocket_core_rust_future_poll_f32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_cancel_f32(`handle`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_free_f32(`handle`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_complete_f32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+): Float
+external fun ffi_pocket_core_rust_future_poll_f64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_cancel_f64(`handle`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_free_f64(`handle`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_complete_f64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+): Double
+external fun ffi_pocket_core_rust_future_poll_rust_buffer(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_cancel_rust_buffer(`handle`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_free_rust_buffer(`handle`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_complete_rust_buffer(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+): RustBuffer.ByValue
+external fun ffi_pocket_core_rust_future_poll_void(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_cancel_void(`handle`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_free_void(`handle`: Long,
+): Unit
+external fun ffi_pocket_core_rust_future_complete_void(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+): Unit
 
 
 }
@@ -827,10 +891,22 @@ private fun uniffiCheckContractApiVersion(lib: IntegrityCheckingUniffiLib) {
 }
 @Suppress("UNUSED_PARAMETER")
 private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
+    if (lib.uniffi_pocket_core_checksum_func_core_version() != 16497) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_pocket_core_checksum_func_compile_webkit_content_rules() != 4987) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_pocket_core_checksum_func_should_block_request() != 5879) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_pocket_core_checksum_func_filter_cookies_for_url() != 13095) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_pocket_core_checksum_func_merge_cookie_sets() != 61890) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_pocket_core_checksum_func_parse_set_cookie_header() != 37779) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_pocket_core_checksum_func_compile_injection_script() != 50258) {
@@ -840,6 +916,30 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_pocket_core_checksum_func_generate_random_profile() != 57157) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_pocket_core_checksum_func_memory_delete_item() != 40882) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_pocket_core_checksum_func_memory_search() != 41251) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_pocket_core_checksum_func_memory_stats() != 10563) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_pocket_core_checksum_func_memory_upsert_item() != 44663) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_pocket_core_checksum_func_classify_node_region() != 43724) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_pocket_core_checksum_func_evaluate_dns_leak_risk() != 60059) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_pocket_core_checksum_func_rank_proxy_candidates() != 37269) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_pocket_core_checksum_func_sanitize_diagnostic_text() != 39470) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_pocket_core_checksum_func_default_subscription_name() != 12953) {
@@ -857,6 +957,15 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if (lib.uniffi_pocket_core_checksum_func_parse_clash_yaml() != 52136) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_pocket_core_checksum_func_plan_download_ranges() != 51929) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_pocket_core_checksum_func_plan_zip_reuse() != 2338) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_pocket_core_checksum_func_sha256_file_hex() != 11783) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_pocket_core_checksum_func_cookies_json_to_netscape() != 35753) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -870,6 +979,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_pocket_core_checksum_func_seal_environment_bundle() != 8109) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_pocket_core_checksum_func_vault_origin_matches() != 26387) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
 }
@@ -1018,6 +1130,29 @@ public object FfiConverterUInt: FfiConverter<UInt, Int> {
 /**
  * @suppress
  */
+public object FfiConverterInt: FfiConverter<Int, Int> {
+    override fun lift(value: Int): Int {
+        return value
+    }
+
+    override fun read(buf: ByteBuffer): Int {
+        return buf.getInt()
+    }
+
+    override fun lower(value: Int): Int {
+        return value
+    }
+
+    override fun allocationSize(value: Int) = 4UL
+
+    override fun write(value: Int, buf: ByteBuffer) {
+        buf.putInt(value)
+    }
+}
+
+/**
+ * @suppress
+ */
 public object FfiConverterULong: FfiConverter<ULong, Long> {
     override fun lift(value: Long): ULong {
         return value.toULong()
@@ -1035,6 +1170,29 @@ public object FfiConverterULong: FfiConverter<ULong, Long> {
 
     override fun write(value: ULong, buf: ByteBuffer) {
         buf.putLong(value.toLong())
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterLong: FfiConverter<Long, Long> {
+    override fun lift(value: Long): Long {
+        return value
+    }
+
+    override fun read(buf: ByteBuffer): Long {
+        return buf.getLong()
+    }
+
+    override fun lower(value: Long): Long {
+        return value
+    }
+
+    override fun allocationSize(value: Long) = 8UL
+
+    override fun write(value: Long, buf: ByteBuffer) {
+        buf.putLong(value)
     }
 }
 
@@ -1162,6 +1320,197 @@ public object FfiConverterByteArray: FfiConverterRustBuffer<ByteArray> {
 
 
 
+/**
+ * The Netscape JSON fields plus SameSite. Expires is in Unix seconds.
+ * Zero denotes a session cookie. -1 represents an immediate deletion.
+ */
+data class BrowserCookie (
+    var `name`: kotlin.String
+    ,
+    var `value`: kotlin.String
+    ,
+    var `domain`: kotlin.String
+    ,
+    var `includeSubdomains`: kotlin.Boolean
+    ,
+    var `path`: kotlin.String
+    ,
+    var `secure`: kotlin.Boolean
+    ,
+    var `httpOnly`: kotlin.Boolean
+    ,
+    var `expires`: kotlin.Long
+    ,
+    var `sameSite`: kotlin.String?
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBrowserCookie: FfiConverterRustBuffer<BrowserCookie> {
+    override fun read(buf: ByteBuffer): BrowserCookie {
+        return BrowserCookie(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BrowserCookie) = (
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`value`) +
+            FfiConverterString.allocationSize(value.`domain`) +
+            FfiConverterBoolean.allocationSize(value.`includeSubdomains`) +
+            FfiConverterString.allocationSize(value.`path`) +
+            FfiConverterBoolean.allocationSize(value.`secure`) +
+            FfiConverterBoolean.allocationSize(value.`httpOnly`) +
+            FfiConverterLong.allocationSize(value.`expires`) +
+            FfiConverterOptionalString.allocationSize(value.`sameSite`)
+    )
+
+    override fun write(value: BrowserCookie, buf: ByteBuffer) {
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`value`, buf)
+            FfiConverterString.write(value.`domain`, buf)
+            FfiConverterBoolean.write(value.`includeSubdomains`, buf)
+            FfiConverterString.write(value.`path`, buf)
+            FfiConverterBoolean.write(value.`secure`, buf)
+            FfiConverterBoolean.write(value.`httpOnly`, buf)
+            FfiConverterLong.write(value.`expires`, buf)
+            FfiConverterOptionalString.write(value.`sameSite`, buf)
+    }
+}
+
+
+
+data class CoreVersion (
+    var `version`: kotlin.String
+    ,
+    var `modules`: List<kotlin.String>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCoreVersion: FfiConverterRustBuffer<CoreVersion> {
+    override fun read(buf: ByteBuffer): CoreVersion {
+        return CoreVersion(
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CoreVersion) = (
+            FfiConverterString.allocationSize(value.`version`) +
+            FfiConverterSequenceString.allocationSize(value.`modules`)
+    )
+
+    override fun write(value: CoreVersion, buf: ByteBuffer) {
+            FfiConverterString.write(value.`version`, buf)
+            FfiConverterSequenceString.write(value.`modules`, buf)
+    }
+}
+
+
+
+data class DnsLeakVerdict (
+    var `verdict`: kotlin.String
+    ,
+    var `explanation`: kotlin.String
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeDnsLeakVerdict: FfiConverterRustBuffer<DnsLeakVerdict> {
+    override fun read(buf: ByteBuffer): DnsLeakVerdict {
+        return DnsLeakVerdict(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: DnsLeakVerdict) = (
+            FfiConverterString.allocationSize(value.`verdict`) +
+            FfiConverterString.allocationSize(value.`explanation`)
+    )
+
+    override fun write(value: DnsLeakVerdict, buf: ByteBuffer) {
+            FfiConverterString.write(value.`verdict`, buf)
+            FfiConverterString.write(value.`explanation`, buf)
+    }
+}
+
+
+
+data class DownloadRange (
+    var `start`: kotlin.ULong
+    ,
+    var `end`: kotlin.ULong
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeDownloadRange: FfiConverterRustBuffer<DownloadRange> {
+    override fun read(buf: ByteBuffer): DownloadRange {
+        return DownloadRange(
+            FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: DownloadRange) = (
+            FfiConverterULong.allocationSize(value.`start`) +
+            FfiConverterULong.allocationSize(value.`end`)
+    )
+
+    override fun write(value: DownloadRange, buf: ByteBuffer) {
+            FfiConverterULong.write(value.`start`, buf)
+            FfiConverterULong.write(value.`end`, buf)
+    }
+}
+
+
+
 data class FingerprintProfile (
     var `userAgent`: kotlin.String
     ,
@@ -1280,6 +1629,160 @@ public object FfiConverterTypeFingerprintProfile: FfiConverterRustBuffer<Fingerp
 
 
 
+data class MemoryItem (
+    var `id`: kotlin.String
+    ,
+    var `envId`: kotlin.String
+    ,
+    var `kind`: kotlin.String
+    ,
+    var `title`: kotlin.String
+    ,
+    var `url`: kotlin.String
+    ,
+    var `body`: kotlin.String
+    ,
+    var `tags`: kotlin.String
+    ,
+    var `updatedAt`: kotlin.Long
+    ,
+    var `pinned`: kotlin.Boolean
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeMemoryItem: FfiConverterRustBuffer<MemoryItem> {
+    override fun read(buf: ByteBuffer): MemoryItem {
+        return MemoryItem(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: MemoryItem) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`envId`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`url`) +
+            FfiConverterString.allocationSize(value.`body`) +
+            FfiConverterString.allocationSize(value.`tags`) +
+            FfiConverterLong.allocationSize(value.`updatedAt`) +
+            FfiConverterBoolean.allocationSize(value.`pinned`)
+    )
+
+    override fun write(value: MemoryItem, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`envId`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`url`, buf)
+            FfiConverterString.write(value.`body`, buf)
+            FfiConverterString.write(value.`tags`, buf)
+            FfiConverterLong.write(value.`updatedAt`, buf)
+            FfiConverterBoolean.write(value.`pinned`, buf)
+    }
+}
+
+
+
+data class MemoryStats (
+    var `total`: kotlin.ULong
+    ,
+    var `byKind`: Map<kotlin.String, kotlin.ULong>
+    ,
+    var `dbBytes`: kotlin.ULong
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeMemoryStats: FfiConverterRustBuffer<MemoryStats> {
+    override fun read(buf: ByteBuffer): MemoryStats {
+        return MemoryStats(
+            FfiConverterULong.read(buf),
+            FfiConverterMapStringULong.read(buf),
+            FfiConverterULong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: MemoryStats) = (
+            FfiConverterULong.allocationSize(value.`total`) +
+            FfiConverterMapStringULong.allocationSize(value.`byKind`) +
+            FfiConverterULong.allocationSize(value.`dbBytes`)
+    )
+
+    override fun write(value: MemoryStats, buf: ByteBuffer) {
+            FfiConverterULong.write(value.`total`, buf)
+            FfiConverterMapStringULong.write(value.`byKind`, buf)
+            FfiConverterULong.write(value.`dbBytes`, buf)
+    }
+}
+
+
+
+data class NodeRegion (
+    var `code`: kotlin.String
+    ,
+    var `label`: kotlin.String
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeNodeRegion: FfiConverterRustBuffer<NodeRegion> {
+    override fun read(buf: ByteBuffer): NodeRegion {
+        return NodeRegion(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: NodeRegion) = (
+            FfiConverterString.allocationSize(value.`code`) +
+            FfiConverterString.allocationSize(value.`label`)
+    )
+
+    override fun write(value: NodeRegion, buf: ByteBuffer) {
+            FfiConverterString.write(value.`code`, buf)
+            FfiConverterString.write(value.`label`, buf)
+    }
+}
+
+
+
 data class ProxyNode (
     var `name`: kotlin.String
     ,
@@ -1343,6 +1846,69 @@ public object FfiConverterTypeProxyNode: FfiConverterRustBuffer<ProxyNode> {
             FfiConverterString.write(value.`configFingerprint`, buf)
             FfiConverterBoolean.write(value.`iosNativeDirect`, buf)
             FfiConverterBoolean.write(value.`requiresMihomoGateway`, buf)
+    }
+}
+
+
+
+data class RankedProxy (
+    var `index`: kotlin.UInt
+    ,
+    var `id`: kotlin.String
+    ,
+    var `name`: kotlin.String
+    ,
+    var `region`: kotlin.String
+    ,
+    var `protocol`: kotlin.String
+    ,
+    var `score`: kotlin.Int
+    ,
+    var `reasons`: List<kotlin.String>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeRankedProxy: FfiConverterRustBuffer<RankedProxy> {
+    override fun read(buf: ByteBuffer): RankedProxy {
+        return RankedProxy(
+            FfiConverterUInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: RankedProxy) = (
+            FfiConverterUInt.allocationSize(value.`index`) +
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`region`) +
+            FfiConverterString.allocationSize(value.`protocol`) +
+            FfiConverterInt.allocationSize(value.`score`) +
+            FfiConverterSequenceString.allocationSize(value.`reasons`)
+    )
+
+    override fun write(value: RankedProxy, buf: ByteBuffer) {
+            FfiConverterUInt.write(value.`index`, buf)
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`region`, buf)
+            FfiConverterString.write(value.`protocol`, buf)
+            FfiConverterInt.write(value.`score`, buf)
+            FfiConverterSequenceString.write(value.`reasons`, buf)
     }
 }
 
@@ -1429,6 +1995,64 @@ public object FfiConverterTypeTotpCode: FfiConverterRustBuffer<TotpCode> {
 
 
 
+data class ZipReusePlan (
+    var `matchedCount`: kotlin.UInt
+    ,
+    var `reusedBytes`: kotlin.ULong
+    ,
+    var `downloadBytes`: kotlin.ULong
+    ,
+    var `totalBytes`: kotlin.ULong
+    ,
+    var `reusePercent`: kotlin.Double
+    ,
+    var `reusableNames`: List<kotlin.String>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeZipReusePlan: FfiConverterRustBuffer<ZipReusePlan> {
+    override fun read(buf: ByteBuffer): ZipReusePlan {
+        return ZipReusePlan(
+            FfiConverterUInt.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterDouble.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ZipReusePlan) = (
+            FfiConverterUInt.allocationSize(value.`matchedCount`) +
+            FfiConverterULong.allocationSize(value.`reusedBytes`) +
+            FfiConverterULong.allocationSize(value.`downloadBytes`) +
+            FfiConverterULong.allocationSize(value.`totalBytes`) +
+            FfiConverterDouble.allocationSize(value.`reusePercent`) +
+            FfiConverterSequenceString.allocationSize(value.`reusableNames`)
+    )
+
+    override fun write(value: ZipReusePlan, buf: ByteBuffer) {
+            FfiConverterUInt.write(value.`matchedCount`, buf)
+            FfiConverterULong.write(value.`reusedBytes`, buf)
+            FfiConverterULong.write(value.`downloadBytes`, buf)
+            FfiConverterULong.write(value.`totalBytes`, buf)
+            FfiConverterDouble.write(value.`reusePercent`, buf)
+            FfiConverterSequenceString.write(value.`reusableNames`, buf)
+    }
+}
+
+
+
 
 
 sealed class FingerprintException(message: String): kotlin.Exception(message) {
@@ -1479,6 +2103,55 @@ public object FfiConverterTypeFingerprintError : FfiConverterRustBuffer<Fingerpr
 
 
 
+
+sealed class MemoryException(message: String): kotlin.Exception(message) {
+
+        class InvalidInput(message: String) : MemoryException(message)
+
+        class Database(message: String) : MemoryException(message)
+
+
+    companion object ErrorHandler : UniffiRustCallStatusErrorHandler<MemoryException> {
+        override fun lift(error_buf: RustBuffer.ByValue): MemoryException = FfiConverterTypeMemoryError.lift(error_buf)
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeMemoryError : FfiConverterRustBuffer<MemoryException> {
+    override fun read(buf: ByteBuffer): MemoryException {
+
+            return when(buf.getInt()) {
+            1 -> MemoryException.InvalidInput(FfiConverterString.read(buf))
+            2 -> MemoryException.Database(FfiConverterString.read(buf))
+            else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
+        }
+
+    }
+
+    override fun allocationSize(value: MemoryException): ULong {
+        return 4UL
+    }
+
+    override fun write(value: MemoryException, buf: ByteBuffer) {
+        when(value) {
+            is MemoryException.InvalidInput -> {
+                buf.putInt(1)
+                Unit
+            }
+            is MemoryException.Database -> {
+                buf.putInt(2)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+
+}
+
+
+
+
 enum class OsPreset {
 
     IPAD_OS,
@@ -1511,6 +2184,48 @@ public object FfiConverterTypeOsPreset: FfiConverterRustBuffer<OsPreset> {
 }
 
 
+
+
+
+
+
+sealed class RoutingException(message: String): kotlin.Exception(message) {
+
+        class InvalidCandidates(message: String) : RoutingException(message)
+
+
+    companion object ErrorHandler : UniffiRustCallStatusErrorHandler<RoutingException> {
+        override fun lift(error_buf: RustBuffer.ByValue): RoutingException = FfiConverterTypeRoutingError.lift(error_buf)
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeRoutingError : FfiConverterRustBuffer<RoutingException> {
+    override fun read(buf: ByteBuffer): RoutingException {
+
+            return when(buf.getInt()) {
+            1 -> RoutingException.InvalidCandidates(FfiConverterString.read(buf))
+            else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
+        }
+
+    }
+
+    override fun allocationSize(value: RoutingException): ULong {
+        return 4UL
+    }
+
+    override fun write(value: RoutingException, buf: ByteBuffer) {
+        when(value) {
+            is RoutingException.InvalidCandidates -> {
+                buf.putInt(1)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+
+}
 
 
 
@@ -1631,6 +2346,76 @@ public object FfiConverterTypeSubscriptionError : FfiConverterRustBuffer<Subscri
             }
             is SubscriptionException.InvalidNode -> {
                 buf.putInt(13)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+
+}
+
+
+
+
+
+sealed class TransferException(message: String): kotlin.Exception(message) {
+
+        class InvalidRange(message: String) : TransferException(message)
+
+        class InvalidManifest(message: String) : TransferException(message)
+
+        class InvalidArchive(message: String) : TransferException(message)
+
+        class TooLarge(message: String) : TransferException(message)
+
+        class FileRead(message: String) : TransferException(message)
+
+
+    companion object ErrorHandler : UniffiRustCallStatusErrorHandler<TransferException> {
+        override fun lift(error_buf: RustBuffer.ByValue): TransferException = FfiConverterTypeTransferError.lift(error_buf)
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeTransferError : FfiConverterRustBuffer<TransferException> {
+    override fun read(buf: ByteBuffer): TransferException {
+
+            return when(buf.getInt()) {
+            1 -> TransferException.InvalidRange(FfiConverterString.read(buf))
+            2 -> TransferException.InvalidManifest(FfiConverterString.read(buf))
+            3 -> TransferException.InvalidArchive(FfiConverterString.read(buf))
+            4 -> TransferException.TooLarge(FfiConverterString.read(buf))
+            5 -> TransferException.FileRead(FfiConverterString.read(buf))
+            else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
+        }
+
+    }
+
+    override fun allocationSize(value: TransferException): ULong {
+        return 4UL
+    }
+
+    override fun write(value: TransferException, buf: ByteBuffer) {
+        when(value) {
+            is TransferException.InvalidRange -> {
+                buf.putInt(1)
+                Unit
+            }
+            is TransferException.InvalidManifest -> {
+                buf.putInt(2)
+                Unit
+            }
+            is TransferException.InvalidArchive -> {
+                buf.putInt(3)
+                Unit
+            }
+            is TransferException.TooLarge -> {
+                buf.putInt(4)
+                Unit
+            }
+            is TransferException.FileRead -> {
+                buf.putInt(5)
                 Unit
             }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
@@ -1837,6 +2622,90 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeBrowserCookie: FfiConverterRustBuffer<List<BrowserCookie>> {
+    override fun read(buf: ByteBuffer): List<BrowserCookie> {
+        val len = buf.getInt()
+        return List<BrowserCookie>(len) {
+            FfiConverterTypeBrowserCookie.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<BrowserCookie>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeBrowserCookie.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<BrowserCookie>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeBrowserCookie.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeDownloadRange: FfiConverterRustBuffer<List<DownloadRange>> {
+    override fun read(buf: ByteBuffer): List<DownloadRange> {
+        val len = buf.getInt()
+        return List<DownloadRange>(len) {
+            FfiConverterTypeDownloadRange.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<DownloadRange>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeDownloadRange.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<DownloadRange>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeDownloadRange.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeMemoryItem: FfiConverterRustBuffer<List<MemoryItem>> {
+    override fun read(buf: ByteBuffer): List<MemoryItem> {
+        val len = buf.getInt()
+        return List<MemoryItem>(len) {
+            FfiConverterTypeMemoryItem.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<MemoryItem>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeMemoryItem.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<MemoryItem>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeMemoryItem.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeProxyNode: FfiConverterRustBuffer<List<ProxyNode>> {
     override fun read(buf: ByteBuffer): List<ProxyNode> {
         val len = buf.getInt()
@@ -1855,6 +2724,34 @@ public object FfiConverterSequenceTypeProxyNode: FfiConverterRustBuffer<List<Pro
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeProxyNode.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeRankedProxy: FfiConverterRustBuffer<List<RankedProxy>> {
+    override fun read(buf: ByteBuffer): List<RankedProxy> {
+        val len = buf.getInt()
+        return List<RankedProxy>(len) {
+            FfiConverterTypeRankedProxy.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<RankedProxy>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeRankedProxy.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<RankedProxy>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeRankedProxy.write(it, buf)
         }
     }
 }
@@ -1886,6 +2783,55 @@ public object FfiConverterSequenceTypeSelfCheckItem: FfiConverterRustBuffer<List
         }
     }
 }
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterMapStringULong: FfiConverterRustBuffer<Map<kotlin.String, kotlin.ULong>> {
+    override fun read(buf: ByteBuffer): Map<kotlin.String, kotlin.ULong> {
+        val len = buf.getInt()
+        return buildMap<kotlin.String, kotlin.ULong>(len) {
+            repeat(len) {
+                val k = FfiConverterString.read(buf)
+                val v = FfiConverterULong.read(buf)
+                this[k] = v
+            }
+        }
+    }
+
+    override fun allocationSize(value: Map<kotlin.String, kotlin.ULong>): ULong {
+        val spaceForMapSize = 4UL
+        val spaceForChildren = value.map { (k, v) ->
+            FfiConverterString.allocationSize(k) +
+            FfiConverterULong.allocationSize(v)
+        }.sum()
+        return spaceForMapSize + spaceForChildren
+    }
+
+    override fun write(value: Map<kotlin.String, kotlin.ULong>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        // The parens on `(k, v)` here ensure we're calling the right method,
+        // which is important for compatibility with older android devices.
+        // Ref https://blog.danlew.net/2017/03/16/kotlin-puzzler-whose-line-is-it-anyways/
+        value.forEach { (k, v) ->
+            FfiConverterString.write(k, buf)
+            FfiConverterULong.write(v, buf)
+        }
+    }
+} fun `coreVersion`(): CoreVersion {
+            return FfiConverterTypeCoreVersion.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_pocket_core_fn_func_core_version(
+
+        _status)
+}
+    )
+    }
+
+
         /**
          * Emit only WebKit's ASCII regex subset. Query strings and fragments aren't paths.
          */ fun `compileWebkitContentRules`(`whitelistHosts`: List<kotlin.String>): kotlin.String {
@@ -1907,6 +2853,50 @@ public object FfiConverterSequenceTypeSelfCheckItem: FfiConverterRustBuffer<List
     UniffiLib.uniffi_pocket_core_fn_func_should_block_request(
 
         FfiConverterString.lower(`requestUrl`),FfiConverterString.lower(`pageHost`),FfiConverterSequenceString.lower(`whitelistHosts`),_status)
+}
+    )
+    }
+
+
+        /**
+         * URL-level matching for HTTP requests. The host browser has the top-level
+         * navigation context needed to enforce SameSite and script access restrictions.
+         */
+    @Throws(VaultException::class) fun `filterCookiesForUrl`(`cookiesJson`: kotlin.String, `targetUrl`: kotlin.String, `nowEpochSecs`: kotlin.Long): List<BrowserCookie> {
+            return FfiConverterSequenceTypeBrowserCookie.lift(
+    uniffiRustCallWithError(VaultException) { _status ->
+    UniffiLib.uniffi_pocket_core_fn_func_filter_cookies_for_url(
+
+        FfiConverterString.lower(`cookiesJson`),FfiConverterString.lower(`targetUrl`),FfiConverterLong.lower(`nowEpochSecs`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Last occurrence wins. An expired replacement removes the previous value.
+         * When capped, retain the last live entries in their original relative order.
+         */
+    @Throws(VaultException::class) fun `mergeCookieSets`(`existingJson`: kotlin.String, `incomingJson`: kotlin.String, `maxCount`: kotlin.UInt): List<BrowserCookie> {
+            return FfiConverterSequenceTypeBrowserCookie.lift(
+    uniffiRustCallWithError(VaultException) { _status ->
+    UniffiLib.uniffi_pocket_core_fn_func_merge_cookie_sets(
+
+        FfiConverterString.lower(`existingJson`),FfiConverterString.lower(`incomingJson`),FfiConverterUInt.lower(`maxCount`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Parse one Set-Cookie field. The optional header name is accepted.
+         */
+    @Throws(VaultException::class) fun `parseSetCookieHeader`(`header`: kotlin.String, `requestUrl`: kotlin.String, `nowEpochSecs`: kotlin.Long): BrowserCookie {
+            return FfiConverterTypeBrowserCookie.lift(
+    uniffiRustCallWithError(VaultException) { _status ->
+    UniffiLib.uniffi_pocket_core_fn_func_parse_set_cookie_header(
+
+        FfiConverterString.lower(`header`),FfiConverterString.lower(`requestUrl`),FfiConverterLong.lower(`nowEpochSecs`),_status)
 }
     )
     }
@@ -1946,6 +2936,91 @@ public object FfiConverterSequenceTypeSelfCheckItem: FfiConverterRustBuffer<List
     UniffiLib.uniffi_pocket_core_fn_func_generate_random_profile(
 
         FfiConverterTypeOsPreset.lower(`osPreset`),FfiConverterULong.lower(`seed`),_status)
+}
+    )
+    }
+
+
+    @Throws(MemoryException::class) fun `memoryDeleteItem`(`dbPath`: kotlin.String, `id`: kotlin.String): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MemoryException) { _status ->
+    UniffiLib.uniffi_pocket_core_fn_func_memory_delete_item(
+
+        FfiConverterString.lower(`dbPath`),FfiConverterString.lower(`id`),_status)
+}
+    )
+    }
+
+
+    @Throws(MemoryException::class) fun `memorySearch`(`dbPath`: kotlin.String, `envIdOpt`: kotlin.String?, `kindOpt`: kotlin.String?, `query`: kotlin.String, `limit`: kotlin.UInt): List<MemoryItem> {
+            return FfiConverterSequenceTypeMemoryItem.lift(
+    uniffiRustCallWithError(MemoryException) { _status ->
+    UniffiLib.uniffi_pocket_core_fn_func_memory_search(
+
+        FfiConverterString.lower(`dbPath`),FfiConverterOptionalString.lower(`envIdOpt`),FfiConverterOptionalString.lower(`kindOpt`),FfiConverterString.lower(`query`),FfiConverterUInt.lower(`limit`),_status)
+}
+    )
+    }
+
+
+    @Throws(MemoryException::class) fun `memoryStats`(`dbPath`: kotlin.String, `envIdOpt`: kotlin.String?): MemoryStats {
+            return FfiConverterTypeMemoryStats.lift(
+    uniffiRustCallWithError(MemoryException) { _status ->
+    UniffiLib.uniffi_pocket_core_fn_func_memory_stats(
+
+        FfiConverterString.lower(`dbPath`),FfiConverterOptionalString.lower(`envIdOpt`),_status)
+}
+    )
+    }
+
+
+    @Throws(MemoryException::class) fun `memoryUpsertItem`(`dbPath`: kotlin.String, `item`: MemoryItem): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MemoryException) { _status ->
+    UniffiLib.uniffi_pocket_core_fn_func_memory_upsert_item(
+
+        FfiConverterString.lower(`dbPath`),FfiConverterTypeMemoryItem.lower(`item`),_status)
+}
+    )
+    }
+
+ fun `classifyNodeRegion`(`name`: kotlin.String, `host`: kotlin.String): NodeRegion {
+            return FfiConverterTypeNodeRegion.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_pocket_core_fn_func_classify_node_region(
+
+        FfiConverterString.lower(`name`),FfiConverterString.lower(`host`),_status)
+}
+    )
+    }
+
+ fun `evaluateDnsLeakRisk`(`dnsServers`: List<kotlin.String>, `proxyActive`: kotlin.Boolean, `dohEnabled`: kotlin.Boolean, `observedExitCountry`: kotlin.String?, `dnsResolverCountry`: kotlin.String?): DnsLeakVerdict {
+            return FfiConverterTypeDnsLeakVerdict.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_pocket_core_fn_func_evaluate_dns_leak_risk(
+
+        FfiConverterSequenceString.lower(`dnsServers`),FfiConverterBoolean.lower(`proxyActive`),FfiConverterBoolean.lower(`dohEnabled`),FfiConverterOptionalString.lower(`observedExitCountry`),FfiConverterOptionalString.lower(`dnsResolverCountry`),_status)
+}
+    )
+    }
+
+
+    @Throws(RoutingException::class) fun `rankProxyCandidates`(`candidatesJson`: kotlin.String, `preferredRegionOpt`: kotlin.String?): List<RankedProxy> {
+            return FfiConverterSequenceTypeRankedProxy.lift(
+    uniffiRustCallWithError(RoutingException) { _status ->
+    UniffiLib.uniffi_pocket_core_fn_func_rank_proxy_candidates(
+
+        FfiConverterString.lower(`candidatesJson`),FfiConverterOptionalString.lower(`preferredRegionOpt`),_status)
+}
+    )
+    }
+
+ fun `sanitizeDiagnosticText`(`raw`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_pocket_core_fn_func_sanitize_diagnostic_text(
+
+        FfiConverterString.lower(`raw`),_status)
 }
     )
     }
@@ -2002,6 +3077,46 @@ public object FfiConverterSequenceTypeSelfCheckItem: FfiConverterRustBuffer<List
     UniffiLib.uniffi_pocket_core_fn_func_parse_clash_yaml(
 
         FfiConverterByteArray.lower(`yamlBytes`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Both input and output ranges are inclusive. Ignore completed bytes beyond EOF.
+         */
+    @Throws(TransferException::class) fun `planDownloadRanges`(`totalBytes`: kotlin.ULong, `chunkBytes`: kotlin.ULong, `completedRangesJson`: kotlin.String): List<DownloadRange> {
+            return FfiConverterSequenceTypeDownloadRange.lift(
+    uniffiRustCallWithError(TransferException) { _status ->
+    UniffiLib.uniffi_pocket_core_fn_func_plan_download_ranges(
+
+        FfiConverterULong.lower(`totalBytes`),FfiConverterULong.lower(`chunkBytes`),FfiConverterString.lower(`completedRangesJson`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Totals count compressed payload bytes only, in target manifest order.
+         * Matching metadata is a planning hint. Verify the final artifact independently.
+         */
+    @Throws(TransferException::class) fun `planZipReuse`(`baselineZipPath`: kotlin.String, `targetManifestEntriesJson`: kotlin.String): ZipReusePlan {
+            return FfiConverterTypeZipReusePlan.lift(
+    uniffiRustCallWithError(TransferException) { _status ->
+    UniffiLib.uniffi_pocket_core_fn_func_plan_zip_reuse(
+
+        FfiConverterString.lower(`baselineZipPath`),FfiConverterString.lower(`targetManifestEntriesJson`),_status)
+}
+    )
+    }
+
+
+    @Throws(TransferException::class) fun `sha256FileHex`(`path`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCallWithError(TransferException) { _status ->
+    UniffiLib.uniffi_pocket_core_fn_func_sha256_file_hex(
+
+        FfiConverterString.lower(`path`),_status)
 }
     )
     }
@@ -2066,6 +3181,19 @@ public object FfiConverterSequenceTypeSelfCheckItem: FfiConverterRustBuffer<List
     UniffiLib.uniffi_pocket_core_fn_func_seal_environment_bundle(
 
         FfiConverterString.lower(`bundleJson`),FfiConverterString.lower(`passphrase`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Compare only network origins. Never treat two invalid or opaque URLs as equal.
+         */ fun `vaultOriginMatches`(`savedOrigin`: kotlin.String, `currentUrl`: kotlin.String): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_pocket_core_fn_func_vault_origin_matches(
+
+        FfiConverterString.lower(`savedOrigin`),FfiConverterString.lower(`currentUrl`),_status)
 }
     )
     }

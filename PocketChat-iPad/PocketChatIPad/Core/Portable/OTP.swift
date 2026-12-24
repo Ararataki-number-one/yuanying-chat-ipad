@@ -104,16 +104,25 @@ struct OTP: Codable, Equatable, Sendable {
     #endif
 }
 
-/// Canonicalize HTTPS origins so default and non-default ports follow the same rules as location.origin.
+/// Network origins use effective ports. Only HTTPS origins can be saved in the vault.
 enum VaultOrigin {
     static func parse(_ value: String) -> String? {
-        let raw = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let origin = networkOrigin(value.trimmingCharacters(in: .whitespacesAndNewlines)),
+              origin.hasPrefix("https://") else { return nil }
+        return origin
+    }
+
+    static func networkOrigin(_ raw: String) -> String? {
         guard !raw.contains("\\"), !raw.contains(where: \.isWhitespace),
-              let url = URL(string: raw), url.scheme?.lowercased() == "https",
+              raw.rangeOfCharacter(from: .controlCharacters) == nil,
+              let url = URL(string: raw), let scheme = url.scheme?.lowercased(),
+              ["https", "http"].contains(scheme), raw.lowercased().hasPrefix(scheme + "://"),
+              !raw.dropFirst(scheme.count + 3).hasPrefix("/"),
               url.user == nil, url.password == nil, let host = url.host?.lowercased(),
               !host.isEmpty, !host.contains("%"), host.allSatisfy(\.isASCII) else { return nil }
-        let port = url.port ?? 443
+        let defaultPort = scheme == "https" ? 443 : 80
+        let port = url.port ?? defaultPort
         guard (1...65535).contains(port) else { return nil }
-        return "https://" + host + (port == 443 ? "" : ":\(port)")
+        return scheme + "://" + host + (port == defaultPort ? "" : ":\(port)")
     }
 }

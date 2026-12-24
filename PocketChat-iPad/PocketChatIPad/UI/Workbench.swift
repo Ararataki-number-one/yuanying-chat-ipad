@@ -11,6 +11,7 @@ struct Workbench: View {
     @State private var navigation = false
     @State private var editor = false
     @State private var sidebar = true
+    @State private var searching = false
 
     var body: some View {
         GeometryReader { geometry in
@@ -54,6 +55,13 @@ struct Workbench: View {
             Inspector(close: { drawer = false }).id(w.current.id)
                 .background(p.sidebar).presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
         }
+        .sheet(isPresented: $searching) {
+            ScrollView {
+                MemorySearchPanel(close: { searching = false }).padding(16)
+            }
+            .background(p.canvas)
+            .presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
+        }
         .alert("PocketChat", isPresented: Binding(get: { w.notice != nil }, set: { if !$0 { w.notice = nil } })) {
             Button("好") { w.notice = nil }
         } message: { Text(w.notice ?? "") }
@@ -94,6 +102,8 @@ struct Workbench: View {
                     }
                 }.lineLimit(1).minimumScaleFactor(0.85)
                 Spacer(minLength: 0)
+                GlassButton("magnifyingglass", "全局记忆搜索") { searching = true }
+                    .keyboardShortcut("k", modifiers: .command)
                 if wide {
                     Button { w.show(w.destination == .browser ? .overview : .browser) } label: {
                         Label(w.destination == .browser ? "总览" : "浏览器",
@@ -362,6 +372,6 @@ struct EnvironmentEditor: View {
                 w.show(.overview)
             }
             dismiss()
-        } catch { issue = error.localizedDescription }
+        } catch { issue = RustCoreBridge.sanitizeDiagnosticText(raw: error.localizedDescription) }
     }
 }

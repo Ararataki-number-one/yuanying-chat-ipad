@@ -12,7 +12,12 @@ enum CookieBridge {
               let block = try handle.read(upToCount: 64 * 1024), !block.isEmpty {
             data.append(block)
         }
-        return try CookieCodec.decode(data)
+        let rows = try CookieCodec.decode(data)
+        // Validate the entire proposed jar before preview. CookieCodec already rejects
+        // duplicate identities, and the system store remains the source of live cookies.
+        let checked = try RustCoreBridge.mergeCookieSets(existing: [], incoming: rows, maxCount: 2_000)
+        guard !checked.isEmpty else { throw CookieIssue.empty }
+        return checked
     }
 
     private static func record(_ cookie: HTTPCookie) throws -> CookieRecord {
@@ -33,7 +38,13 @@ enum CookieBridge {
         if let expiry = value.expirationDate {
             fields.append("Expires=" + dateFormatter.string(from: Date(timeIntervalSince1970: expiry)))
         }
-        let header = ["Set-Cookie": fields.joined(separator: "; ")]
+        let line = fields.joined(separator: "; ")
+        let checked = try RustCoreBridge.parseSetCookieHeader(header: line, requestUrl: url.absoluteString)
+        guard checked.identity == value.identity, checked.hostOnly == value.hostOnly,
+              checked.value == value.value, checked.secure == value.secure,
+              checked.httpOnly == value.httpOnly, checked.sameSite == value.sameSite,
+              checked.expires == value.expires else { throw CookieIssue.rejected }
+        let header = ["Set-Cookie": line]
         let parsed = HTTPCookie.cookies(withResponseHeaderFields: header, for: url)
         guard parsed.count == 1, let result = parsed.first, matches(result, value) else { throw CookieIssue.rejected }
         return result

@@ -131,21 +131,27 @@ function verifySwift() {
     'UUID Data URL URLRequest URLComponents URLQueryItem URLResponse HTTPURLResponse URLSession URLSessionTask URLSessionTaskDelegate URLSessionConfiguration Date DateFormatter Locale TimeZone CharacterSet NSRegularExpression NSRange Notification NSObject NSNumber NSError NSURLErrorCancelled NSNull CFTypeRef CFDictionary OSStatus FileManager FileHandle FileWrapper FileProtectionType ByteCountFormatter Progress ProcessInfo ContinuousClock JSONDecoder JSONEncoder JSONSerialization Decoder Encoder CodingKey LocalizedError URLError HTTPCookie HTTPCookiePropertyKey Bundle DispatchQueue CancellationError '+
     'Observable ObservationIgnored Environment EnvironmentValues EnvironmentKey State AppStorage FocusState Binding ViewBuilder ViewModifier View App Scene WindowGroup Color ColorScheme Shape Circle Capsule RoundedRectangle LinearGradient Rectangle Text Label Image ScrollView LazyVStack LazyVGrid GridItem HStack VStack ZStack Divider Spacer Group DisclosureGroup ViewThatFits ForEach Button TextField SecureField Menu Picker Form Section List LabeledContent NavigationStack ToolbarItem ToolbarItemGroup TimelineView ProgressView GeometryReader ScrollViewReader ContentUnavailableView PasteButton Toggle Stepper ShareLink FileDocument UTType UIViewRepresentable UIImage GlassEffectContainer AnyCancellable '+
     'WKWebView WKWebViewConfiguration WKWebsiteDataStore WKHTTPCookieStore WKUserContentController WKUserScript WKNavigationDelegate WKNavigation WKNavigationAction WKNavigationResponse WKNavigationActionPolicy WKNavigationResponsePolicy WKWebpagePreferences WKSnapshotConfiguration WKContentRuleListStore WKContentRuleList WKDownload WKDownloadDelegate ProxyConfiguration NWEndpoint NWProtocolTLS IPv4Address IPv6Address LAContext AES SymmetricKey SHA256 SHA512 HMAC Insecure '+
-    'UserDefaults UIPasteboard UIApplication '+
+    'UserDefaults UIPasteboard UIApplication NSLock Scalar URLResourceValues Calendar DateComponents Int32 '+
     'Target Nonce UnsafeRawBufferPointer UnsafeMutableRawBufferPointer POCKET_EXPECT_SWIFT POCKET_EXPECT_RUST '+
     'Package XCTestCase XCTAssert XCTAssertEqual XCTAssertFalse XCTAssertTrue XCTAssertNotNil XCTAssertNil XCTAssertThrowsError XCTAssertNoThrow XCTAssertNotEqual XCTUnwrap XCTFail'
   ).split(/\s+/))
   const binding = read('RustCore/PocketCore.swift')
+  for (const file of ['PocketCore.swift', 'PocketCoreFFI.h', 'PocketCoreFFI.modulemap']) {
+    assert(readFileSync('RustCore/' + file).equals(readFileSync('../pocket-core/bindings/swift/' + file)),
+      'Binding differs from vendored pocket-core: ' + file)
+  }
+  for (const [,name] of binding.matchAll(/^public (?:enum|struct) ([A-Z]\w*)\b/gm)) sdk.add(name)
   for (const [,name] of binding.matchAll(/^\s*case ([A-Z]\w*)\(message:/gm)) sdk.add(name)
   const api = [...binding.matchAll(/^public func (\w+)\(/gm)]
     .map(match => match[1]).filter(name => !name.startsWith('FfiConverter') && name !== 'uniffiEnsurePocketCoreInitialized')
-  assert.equal(api.length, 15)
+  assert.equal(api.length, 31)
   const portable = [...sources].filter(([path]) => path.includes('/Portable/')).map(([,code]) => code).join('\n')
   for (const name of api) assert(portable.includes('PocketCore.'+name+'('), 'Missing API bridge: '+name)
   const unknown=new Set()
   for(const [file,text] of sources) {
     const publicNames=new Set([...names].filter(([,locations])=>[...locations].some(path=>file.startsWith('Tests/') || !path.startsWith('Tests/'))).map(([name])=>name))
     const generics=new Set([...text.matchAll(/\b\w+<([A-Z]\w*)\s*:/g)].map(m=>m[1]))
+    for (const [,type] of text.matchAll(/\bfunc\s+\w+<([A-Z]\w*)>\s*\(/g)) generics.add(type)
     if(text.includes(': ViewModifier'))generics.add('Content')
     for(const [,term] of text.matchAll(/\b([A-Z]\w*)\b/g)){
       if(!sdk.has(term)&&!publicNames.has(term)&&!modules.has(term)&&!generics.has(term))unknown.add(term)

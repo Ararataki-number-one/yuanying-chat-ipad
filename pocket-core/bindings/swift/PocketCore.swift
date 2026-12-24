@@ -451,6 +451,22 @@ fileprivate struct FfiConverterUInt32: FfiConverterPrimitive {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterInt32: FfiConverterPrimitive {
+    typealias FfiType = Int32
+    typealias SwiftType = Int32
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Int32 {
+        return try lift(readInt(&buf))
+    }
+
+    public static func write(_ value: Int32, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterUInt64: FfiConverterPrimitive {
     typealias FfiType = UInt64
     typealias SwiftType = UInt64
@@ -460,6 +476,22 @@ fileprivate struct FfiConverterUInt64: FfiConverterPrimitive {
     }
 
     public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterInt64: FfiConverterPrimitive {
+    typealias FfiType = Int64
+    typealias SwiftType = Int64
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Int64 {
+        return try lift(readInt(&buf))
+    }
+
+    public static func write(_ value: Int64, into buf: inout [UInt8]) {
         writeInt(&buf, lower(value))
     }
 }
@@ -566,6 +598,254 @@ fileprivate struct FfiConverterData: FfiConverterRustBuffer {
         writeInt(&buf, len)
         writeBytes(&buf, value)
     }
+}
+
+
+/**
+ * The Netscape JSON fields plus SameSite. Expires is in Unix seconds.
+ * Zero denotes a session cookie. -1 represents an immediate deletion.
+ */
+public struct BrowserCookie: Equatable, Hashable {
+    public var name: String
+    public var value: String
+    public var domain: String
+    public var includeSubdomains: Bool
+    public var path: String
+    public var secure: Bool
+    public var httpOnly: Bool
+    public var expires: Int64
+    public var sameSite: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(name: String, value: String, domain: String, includeSubdomains: Bool, path: String, secure: Bool, httpOnly: Bool, expires: Int64, sameSite: String?) {
+        self.name = name
+        self.value = value
+        self.domain = domain
+        self.includeSubdomains = includeSubdomains
+        self.path = path
+        self.secure = secure
+        self.httpOnly = httpOnly
+        self.expires = expires
+        self.sameSite = sameSite
+    }
+
+
+
+
+}
+
+#if compiler(>=6)
+extension BrowserCookie: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeBrowserCookie: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> BrowserCookie {
+        return
+            try BrowserCookie(
+                name: FfiConverterString.read(from: &buf),
+                value: FfiConverterString.read(from: &buf),
+                domain: FfiConverterString.read(from: &buf),
+                includeSubdomains: FfiConverterBool.read(from: &buf),
+                path: FfiConverterString.read(from: &buf),
+                secure: FfiConverterBool.read(from: &buf),
+                httpOnly: FfiConverterBool.read(from: &buf),
+                expires: FfiConverterInt64.read(from: &buf),
+                sameSite: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: BrowserCookie, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.value, into: &buf)
+        FfiConverterString.write(value.domain, into: &buf)
+        FfiConverterBool.write(value.includeSubdomains, into: &buf)
+        FfiConverterString.write(value.path, into: &buf)
+        FfiConverterBool.write(value.secure, into: &buf)
+        FfiConverterBool.write(value.httpOnly, into: &buf)
+        FfiConverterInt64.write(value.expires, into: &buf)
+        FfiConverterOptionString.write(value.sameSite, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBrowserCookie_lift(_ buf: RustBuffer) throws -> BrowserCookie {
+    return try FfiConverterTypeBrowserCookie.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBrowserCookie_lower(_ value: BrowserCookie) -> RustBuffer {
+    return FfiConverterTypeBrowserCookie.lower(value)
+}
+
+
+public struct CoreVersion: Equatable, Hashable {
+    public var version: String
+    public var modules: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(version: String, modules: [String]) {
+        self.version = version
+        self.modules = modules
+    }
+
+
+
+
+}
+
+#if compiler(>=6)
+extension CoreVersion: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCoreVersion: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CoreVersion {
+        return
+            try CoreVersion(
+                version: FfiConverterString.read(from: &buf),
+                modules: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CoreVersion, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.version, into: &buf)
+        FfiConverterSequenceString.write(value.modules, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCoreVersion_lift(_ buf: RustBuffer) throws -> CoreVersion {
+    return try FfiConverterTypeCoreVersion.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCoreVersion_lower(_ value: CoreVersion) -> RustBuffer {
+    return FfiConverterTypeCoreVersion.lower(value)
+}
+
+
+public struct DnsLeakVerdict: Equatable, Hashable {
+    public var verdict: String
+    public var explanation: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(verdict: String, explanation: String) {
+        self.verdict = verdict
+        self.explanation = explanation
+    }
+
+
+
+
+}
+
+#if compiler(>=6)
+extension DnsLeakVerdict: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeDnsLeakVerdict: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> DnsLeakVerdict {
+        return
+            try DnsLeakVerdict(
+                verdict: FfiConverterString.read(from: &buf),
+                explanation: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: DnsLeakVerdict, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.verdict, into: &buf)
+        FfiConverterString.write(value.explanation, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeDnsLeakVerdict_lift(_ buf: RustBuffer) throws -> DnsLeakVerdict {
+    return try FfiConverterTypeDnsLeakVerdict.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeDnsLeakVerdict_lower(_ value: DnsLeakVerdict) -> RustBuffer {
+    return FfiConverterTypeDnsLeakVerdict.lower(value)
+}
+
+
+public struct DownloadRange: Equatable, Hashable {
+    public var start: UInt64
+    public var end: UInt64
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(start: UInt64, end: UInt64) {
+        self.start = start
+        self.end = end
+    }
+
+
+
+
+}
+
+#if compiler(>=6)
+extension DownloadRange: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeDownloadRange: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> DownloadRange {
+        return
+            try DownloadRange(
+                start: FfiConverterUInt64.read(from: &buf),
+                end: FfiConverterUInt64.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: DownloadRange, into buf: inout [UInt8]) {
+        FfiConverterUInt64.write(value.start, into: &buf)
+        FfiConverterUInt64.write(value.end, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeDownloadRange_lift(_ buf: RustBuffer) throws -> DownloadRange {
+    return try FfiConverterTypeDownloadRange.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeDownloadRange_lower(_ value: DownloadRange) -> RustBuffer {
+    return FfiConverterTypeDownloadRange.lower(value)
 }
 
 
@@ -687,6 +967,200 @@ public func FfiConverterTypeFingerprintProfile_lower(_ value: FingerprintProfile
 }
 
 
+public struct MemoryItem: Equatable, Hashable {
+    public var id: String
+    public var envId: String
+    public var kind: String
+    public var title: String
+    public var url: String
+    public var body: String
+    public var tags: String
+    public var updatedAt: Int64
+    public var pinned: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, envId: String, kind: String, title: String, url: String, body: String, tags: String, updatedAt: Int64, pinned: Bool) {
+        self.id = id
+        self.envId = envId
+        self.kind = kind
+        self.title = title
+        self.url = url
+        self.body = body
+        self.tags = tags
+        self.updatedAt = updatedAt
+        self.pinned = pinned
+    }
+
+
+
+
+}
+
+#if compiler(>=6)
+extension MemoryItem: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMemoryItem: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MemoryItem {
+        return
+            try MemoryItem(
+                id: FfiConverterString.read(from: &buf),
+                envId: FfiConverterString.read(from: &buf),
+                kind: FfiConverterString.read(from: &buf),
+                title: FfiConverterString.read(from: &buf),
+                url: FfiConverterString.read(from: &buf),
+                body: FfiConverterString.read(from: &buf),
+                tags: FfiConverterString.read(from: &buf),
+                updatedAt: FfiConverterInt64.read(from: &buf),
+                pinned: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: MemoryItem, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.envId, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.url, into: &buf)
+        FfiConverterString.write(value.body, into: &buf)
+        FfiConverterString.write(value.tags, into: &buf)
+        FfiConverterInt64.write(value.updatedAt, into: &buf)
+        FfiConverterBool.write(value.pinned, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMemoryItem_lift(_ buf: RustBuffer) throws -> MemoryItem {
+    return try FfiConverterTypeMemoryItem.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMemoryItem_lower(_ value: MemoryItem) -> RustBuffer {
+    return FfiConverterTypeMemoryItem.lower(value)
+}
+
+
+public struct MemoryStats: Equatable, Hashable {
+    public var total: UInt64
+    public var byKind: [String: UInt64]
+    public var dbBytes: UInt64
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(total: UInt64, byKind: [String: UInt64], dbBytes: UInt64) {
+        self.total = total
+        self.byKind = byKind
+        self.dbBytes = dbBytes
+    }
+
+
+
+
+}
+
+#if compiler(>=6)
+extension MemoryStats: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMemoryStats: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MemoryStats {
+        return
+            try MemoryStats(
+                total: FfiConverterUInt64.read(from: &buf),
+                byKind: FfiConverterDictionaryStringUInt64.read(from: &buf),
+                dbBytes: FfiConverterUInt64.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: MemoryStats, into buf: inout [UInt8]) {
+        FfiConverterUInt64.write(value.total, into: &buf)
+        FfiConverterDictionaryStringUInt64.write(value.byKind, into: &buf)
+        FfiConverterUInt64.write(value.dbBytes, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMemoryStats_lift(_ buf: RustBuffer) throws -> MemoryStats {
+    return try FfiConverterTypeMemoryStats.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMemoryStats_lower(_ value: MemoryStats) -> RustBuffer {
+    return FfiConverterTypeMemoryStats.lower(value)
+}
+
+
+public struct NodeRegion: Equatable, Hashable {
+    public var code: String
+    public var label: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(code: String, label: String) {
+        self.code = code
+        self.label = label
+    }
+
+
+
+
+}
+
+#if compiler(>=6)
+extension NodeRegion: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeNodeRegion: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> NodeRegion {
+        return
+            try NodeRegion(
+                code: FfiConverterString.read(from: &buf),
+                label: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: NodeRegion, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.code, into: &buf)
+        FfiConverterString.write(value.label, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeNodeRegion_lift(_ buf: RustBuffer) throws -> NodeRegion {
+    return try FfiConverterTypeNodeRegion.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeNodeRegion_lower(_ value: NodeRegion) -> RustBuffer {
+    return FfiConverterTypeNodeRegion.lower(value)
+}
+
+
 public struct ProxyNode: Equatable, Hashable {
     public var name: String
     public var proxyType: String
@@ -762,6 +1236,80 @@ public func FfiConverterTypeProxyNode_lift(_ buf: RustBuffer) throws -> ProxyNod
 #endif
 public func FfiConverterTypeProxyNode_lower(_ value: ProxyNode) -> RustBuffer {
     return FfiConverterTypeProxyNode.lower(value)
+}
+
+
+public struct RankedProxy: Equatable, Hashable {
+    public var index: UInt32
+    public var id: String
+    public var name: String
+    public var region: String
+    public var `protocol`: String
+    public var score: Int32
+    public var reasons: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(index: UInt32, id: String, name: String, region: String, `protocol`: String, score: Int32, reasons: [String]) {
+        self.index = index
+        self.id = id
+        self.name = name
+        self.region = region
+        self.`protocol` = `protocol`
+        self.score = score
+        self.reasons = reasons
+    }
+
+
+
+
+}
+
+#if compiler(>=6)
+extension RankedProxy: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeRankedProxy: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> RankedProxy {
+        return
+            try RankedProxy(
+                index: FfiConverterUInt32.read(from: &buf),
+                id: FfiConverterString.read(from: &buf),
+                name: FfiConverterString.read(from: &buf),
+                region: FfiConverterString.read(from: &buf),
+                protocol: FfiConverterString.read(from: &buf),
+                score: FfiConverterInt32.read(from: &buf),
+                reasons: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: RankedProxy, into buf: inout [UInt8]) {
+        FfiConverterUInt32.write(value.index, into: &buf)
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.region, into: &buf)
+        FfiConverterString.write(value.`protocol`, into: &buf)
+        FfiConverterInt32.write(value.score, into: &buf)
+        FfiConverterSequenceString.write(value.reasons, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRankedProxy_lift(_ buf: RustBuffer) throws -> RankedProxy {
+    return try FfiConverterTypeRankedProxy.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRankedProxy_lower(_ value: RankedProxy) -> RustBuffer {
+    return FfiConverterTypeRankedProxy.lower(value)
 }
 
 
@@ -877,6 +1425,76 @@ public func FfiConverterTypeTotpCode_lower(_ value: TotpCode) -> RustBuffer {
 }
 
 
+public struct ZipReusePlan: Equatable, Hashable {
+    public var matchedCount: UInt32
+    public var reusedBytes: UInt64
+    public var downloadBytes: UInt64
+    public var totalBytes: UInt64
+    public var reusePercent: Double
+    public var reusableNames: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(matchedCount: UInt32, reusedBytes: UInt64, downloadBytes: UInt64, totalBytes: UInt64, reusePercent: Double, reusableNames: [String]) {
+        self.matchedCount = matchedCount
+        self.reusedBytes = reusedBytes
+        self.downloadBytes = downloadBytes
+        self.totalBytes = totalBytes
+        self.reusePercent = reusePercent
+        self.reusableNames = reusableNames
+    }
+
+
+
+
+}
+
+#if compiler(>=6)
+extension ZipReusePlan: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeZipReusePlan: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ZipReusePlan {
+        return
+            try ZipReusePlan(
+                matchedCount: FfiConverterUInt32.read(from: &buf),
+                reusedBytes: FfiConverterUInt64.read(from: &buf),
+                downloadBytes: FfiConverterUInt64.read(from: &buf),
+                totalBytes: FfiConverterUInt64.read(from: &buf),
+                reusePercent: FfiConverterDouble.read(from: &buf),
+                reusableNames: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ZipReusePlan, into buf: inout [UInt8]) {
+        FfiConverterUInt32.write(value.matchedCount, into: &buf)
+        FfiConverterUInt64.write(value.reusedBytes, into: &buf)
+        FfiConverterUInt64.write(value.downloadBytes, into: &buf)
+        FfiConverterUInt64.write(value.totalBytes, into: &buf)
+        FfiConverterDouble.write(value.reusePercent, into: &buf)
+        FfiConverterSequenceString.write(value.reusableNames, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeZipReusePlan_lift(_ buf: RustBuffer) throws -> ZipReusePlan {
+    return try FfiConverterTypeZipReusePlan.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeZipReusePlan_lower(_ value: ZipReusePlan) -> RustBuffer {
+    return FfiConverterTypeZipReusePlan.lower(value)
+}
+
+
 public enum FingerprintError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
 
 
@@ -958,6 +1576,88 @@ public func FfiConverterTypeFingerprintError_lower(_ value: FingerprintError) ->
     return FfiConverterTypeFingerprintError.lower(value)
 }
 
+
+public enum MemoryError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
+
+
+
+    case InvalidInput(message: String)
+
+    case Database(message: String)
+
+
+
+
+
+
+
+    public var errorDescription: String? {
+        String(reflecting: self)
+    }
+
+}
+
+#if compiler(>=6)
+extension MemoryError: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMemoryError: FfiConverterRustBuffer {
+    typealias SwiftType = MemoryError
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MemoryError {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+
+
+
+
+        case 1: return .InvalidInput(
+            message: try FfiConverterString.read(from: &buf)
+        )
+
+        case 2: return .Database(
+            message: try FfiConverterString.read(from: &buf)
+        )
+
+
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: MemoryError, into buf: inout [UInt8]) {
+        switch value {
+
+
+
+
+        case .InvalidInput(_ /* message is ignored*/):
+            writeInt(&buf, Int32(1))
+        case .Database(_ /* message is ignored*/):
+            writeInt(&buf, Int32(2))
+
+
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMemoryError_lift(_ buf: RustBuffer) throws -> MemoryError {
+    return try FfiConverterTypeMemoryError.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMemoryError_lower(_ value: MemoryError) -> RustBuffer {
+    return FfiConverterTypeMemoryError.lower(value)
+}
+
 // Note that we don't yet support `indirect` for enums.
 
 public enum OsPreset: Equatable, Hashable {
@@ -1037,6 +1737,80 @@ public func FfiConverterTypeOsPreset_lower(_ value: OsPreset) -> RustBuffer {
     return FfiConverterTypeOsPreset.lower(value)
 }
 
+
+
+public enum RoutingError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
+
+
+
+    case InvalidCandidates(message: String)
+
+
+
+
+
+
+
+    public var errorDescription: String? {
+        String(reflecting: self)
+    }
+
+}
+
+#if compiler(>=6)
+extension RoutingError: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeRoutingError: FfiConverterRustBuffer {
+    typealias SwiftType = RoutingError
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> RoutingError {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+
+
+
+
+        case 1: return .InvalidCandidates(
+            message: try FfiConverterString.read(from: &buf)
+        )
+
+
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: RoutingError, into buf: inout [UInt8]) {
+        switch value {
+
+
+
+
+        case .InvalidCandidates(_ /* message is ignored*/):
+            writeInt(&buf, Int32(1))
+
+
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRoutingError_lift(_ buf: RustBuffer) throws -> RoutingError {
+    return try FfiConverterTypeRoutingError.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRoutingError_lower(_ value: RoutingError) -> RustBuffer {
+    return FfiConverterTypeRoutingError.lower(value)
+}
 
 
 public enum SubscriptionError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
@@ -1206,6 +1980,112 @@ public func FfiConverterTypeSubscriptionError_lift(_ buf: RustBuffer) throws -> 
 #endif
 public func FfiConverterTypeSubscriptionError_lower(_ value: SubscriptionError) -> RustBuffer {
     return FfiConverterTypeSubscriptionError.lower(value)
+}
+
+
+public enum TransferError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
+
+
+
+    case InvalidRange(message: String)
+
+    case InvalidManifest(message: String)
+
+    case InvalidArchive(message: String)
+
+    case TooLarge(message: String)
+
+    case FileRead(message: String)
+
+
+
+
+
+
+
+    public var errorDescription: String? {
+        String(reflecting: self)
+    }
+
+}
+
+#if compiler(>=6)
+extension TransferError: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTransferError: FfiConverterRustBuffer {
+    typealias SwiftType = TransferError
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> TransferError {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+
+
+
+
+        case 1: return .InvalidRange(
+            message: try FfiConverterString.read(from: &buf)
+        )
+
+        case 2: return .InvalidManifest(
+            message: try FfiConverterString.read(from: &buf)
+        )
+
+        case 3: return .InvalidArchive(
+            message: try FfiConverterString.read(from: &buf)
+        )
+
+        case 4: return .TooLarge(
+            message: try FfiConverterString.read(from: &buf)
+        )
+
+        case 5: return .FileRead(
+            message: try FfiConverterString.read(from: &buf)
+        )
+
+
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: TransferError, into buf: inout [UInt8]) {
+        switch value {
+
+
+
+
+        case .InvalidRange(_ /* message is ignored*/):
+            writeInt(&buf, Int32(1))
+        case .InvalidManifest(_ /* message is ignored*/):
+            writeInt(&buf, Int32(2))
+        case .InvalidArchive(_ /* message is ignored*/):
+            writeInt(&buf, Int32(3))
+        case .TooLarge(_ /* message is ignored*/):
+            writeInt(&buf, Int32(4))
+        case .FileRead(_ /* message is ignored*/):
+            writeInt(&buf, Int32(5))
+
+
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTransferError_lift(_ buf: RustBuffer) throws -> TransferError {
+    return try FfiConverterTypeTransferError.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTransferError_lower(_ value: TransferError) -> RustBuffer {
+    return FfiConverterTypeTransferError.lower(value)
 }
 
 
@@ -1471,6 +2351,81 @@ fileprivate struct FfiConverterSequenceString: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeBrowserCookie: FfiConverterRustBuffer {
+    typealias SwiftType = [BrowserCookie]
+
+    public static func write(_ value: [BrowserCookie], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeBrowserCookie.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [BrowserCookie] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [BrowserCookie]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeBrowserCookie.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeDownloadRange: FfiConverterRustBuffer {
+    typealias SwiftType = [DownloadRange]
+
+    public static func write(_ value: [DownloadRange], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeDownloadRange.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [DownloadRange] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [DownloadRange]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeDownloadRange.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeMemoryItem: FfiConverterRustBuffer {
+    typealias SwiftType = [MemoryItem]
+
+    public static func write(_ value: [MemoryItem], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeMemoryItem.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [MemoryItem] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [MemoryItem]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeMemoryItem.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeProxyNode: FfiConverterRustBuffer {
     typealias SwiftType = [ProxyNode]
 
@@ -1488,6 +2443,31 @@ fileprivate struct FfiConverterSequenceTypeProxyNode: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeProxyNode.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeRankedProxy: FfiConverterRustBuffer {
+    typealias SwiftType = [RankedProxy]
+
+    public static func write(_ value: [RankedProxy], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeRankedProxy.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [RankedProxy] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [RankedProxy]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeRankedProxy.read(from: &buf))
         }
         return seq
     }
@@ -1517,6 +2497,38 @@ fileprivate struct FfiConverterSequenceTypeSelfCheckItem: FfiConverterRustBuffer
         return seq
     }
 }
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterDictionaryStringUInt64: FfiConverterRustBuffer {
+    public static func write(_ value: [String: UInt64], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for (key, value) in value {
+            FfiConverterString.write(key, into: &buf)
+            FfiConverterUInt64.write(value, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [String: UInt64] {
+        let len: Int32 = try readInt(&buf)
+        var dict = [String: UInt64]()
+        dict.reserveCapacity(Int(len))
+        for _ in 0..<len {
+            let key = try FfiConverterString.read(from: &buf)
+            let value = try FfiConverterUInt64.read(from: &buf)
+            dict[key] = value
+        }
+        return dict
+    }
+}
+public func coreVersion() -> CoreVersion  {
+    return try!  FfiConverterTypeCoreVersion_lift(try! rustCall() {
+    uniffi_pocket_core_fn_func_core_version($0
+    )
+})
+}
 /**
  * Emit only WebKit's ASCII regex subset. Query strings and fragments aren't paths.
  */
@@ -1536,6 +2548,44 @@ public func shouldBlockRequest(requestUrl: String, pageHost: String, whitelistHo
         FfiConverterString.lower(requestUrl),
         FfiConverterString.lower(pageHost),
         FfiConverterSequenceString.lower(whitelistHosts),$0
+    )
+})
+}
+/**
+ * URL-level matching for HTTP requests. The host browser has the top-level
+ * navigation context needed to enforce SameSite and script access restrictions.
+ */
+public func filterCookiesForUrl(cookiesJson: String, targetUrl: String, nowEpochSecs: Int64)throws  -> [BrowserCookie]  {
+    return try  FfiConverterSequenceTypeBrowserCookie.lift(try rustCallWithError(FfiConverterTypeVaultError_lift) {
+    uniffi_pocket_core_fn_func_filter_cookies_for_url(
+        FfiConverterString.lower(cookiesJson),
+        FfiConverterString.lower(targetUrl),
+        FfiConverterInt64.lower(nowEpochSecs),$0
+    )
+})
+}
+/**
+ * Last occurrence wins. An expired replacement removes the previous value.
+ * When capped, retain the last live entries in their original relative order.
+ */
+public func mergeCookieSets(existingJson: String, incomingJson: String, maxCount: UInt32)throws  -> [BrowserCookie]  {
+    return try  FfiConverterSequenceTypeBrowserCookie.lift(try rustCallWithError(FfiConverterTypeVaultError_lift) {
+    uniffi_pocket_core_fn_func_merge_cookie_sets(
+        FfiConverterString.lower(existingJson),
+        FfiConverterString.lower(incomingJson),
+        FfiConverterUInt32.lower(maxCount),$0
+    )
+})
+}
+/**
+ * Parse one Set-Cookie field. The optional header name is accepted.
+ */
+public func parseSetCookieHeader(header: String, requestUrl: String, nowEpochSecs: Int64)throws  -> BrowserCookie  {
+    return try  FfiConverterTypeBrowserCookie_lift(try rustCallWithError(FfiConverterTypeVaultError_lift) {
+    uniffi_pocket_core_fn_func_parse_set_cookie_header(
+        FfiConverterString.lower(header),
+        FfiConverterString.lower(requestUrl),
+        FfiConverterInt64.lower(nowEpochSecs),$0
     )
 })
 }
@@ -1566,6 +2616,75 @@ public func generateRandomProfile(osPreset: OsPreset, seed: UInt64) -> Fingerpri
     uniffi_pocket_core_fn_func_generate_random_profile(
         FfiConverterTypeOsPreset_lower(osPreset),
         FfiConverterUInt64.lower(seed),$0
+    )
+})
+}
+public func memoryDeleteItem(dbPath: String, id: String)throws  -> Bool  {
+    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeMemoryError_lift) {
+    uniffi_pocket_core_fn_func_memory_delete_item(
+        FfiConverterString.lower(dbPath),
+        FfiConverterString.lower(id),$0
+    )
+})
+}
+public func memorySearch(dbPath: String, envIdOpt: String?, kindOpt: String?, query: String, limit: UInt32)throws  -> [MemoryItem]  {
+    return try  FfiConverterSequenceTypeMemoryItem.lift(try rustCallWithError(FfiConverterTypeMemoryError_lift) {
+    uniffi_pocket_core_fn_func_memory_search(
+        FfiConverterString.lower(dbPath),
+        FfiConverterOptionString.lower(envIdOpt),
+        FfiConverterOptionString.lower(kindOpt),
+        FfiConverterString.lower(query),
+        FfiConverterUInt32.lower(limit),$0
+    )
+})
+}
+public func memoryStats(dbPath: String, envIdOpt: String?)throws  -> MemoryStats  {
+    return try  FfiConverterTypeMemoryStats_lift(try rustCallWithError(FfiConverterTypeMemoryError_lift) {
+    uniffi_pocket_core_fn_func_memory_stats(
+        FfiConverterString.lower(dbPath),
+        FfiConverterOptionString.lower(envIdOpt),$0
+    )
+})
+}
+public func memoryUpsertItem(dbPath: String, item: MemoryItem)throws  -> Bool  {
+    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeMemoryError_lift) {
+    uniffi_pocket_core_fn_func_memory_upsert_item(
+        FfiConverterString.lower(dbPath),
+        FfiConverterTypeMemoryItem_lower(item),$0
+    )
+})
+}
+public func classifyNodeRegion(name: String, host: String) -> NodeRegion  {
+    return try!  FfiConverterTypeNodeRegion_lift(try! rustCall() {
+    uniffi_pocket_core_fn_func_classify_node_region(
+        FfiConverterString.lower(name),
+        FfiConverterString.lower(host),$0
+    )
+})
+}
+public func evaluateDnsLeakRisk(dnsServers: [String], proxyActive: Bool, dohEnabled: Bool, observedExitCountry: String?, dnsResolverCountry: String?) -> DnsLeakVerdict  {
+    return try!  FfiConverterTypeDnsLeakVerdict_lift(try! rustCall() {
+    uniffi_pocket_core_fn_func_evaluate_dns_leak_risk(
+        FfiConverterSequenceString.lower(dnsServers),
+        FfiConverterBool.lower(proxyActive),
+        FfiConverterBool.lower(dohEnabled),
+        FfiConverterOptionString.lower(observedExitCountry),
+        FfiConverterOptionString.lower(dnsResolverCountry),$0
+    )
+})
+}
+public func rankProxyCandidates(candidatesJson: String, preferredRegionOpt: String?)throws  -> [RankedProxy]  {
+    return try  FfiConverterSequenceTypeRankedProxy.lift(try rustCallWithError(FfiConverterTypeRoutingError_lift) {
+    uniffi_pocket_core_fn_func_rank_proxy_candidates(
+        FfiConverterString.lower(candidatesJson),
+        FfiConverterOptionString.lower(preferredRegionOpt),$0
+    )
+})
+}
+public func sanitizeDiagnosticText(raw: String) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+    uniffi_pocket_core_fn_func_sanitize_diagnostic_text(
+        FfiConverterString.lower(raw),$0
     )
 })
 }
@@ -1606,6 +2725,37 @@ public func parseClashYaml(yamlBytes: Data)throws  -> [ProxyNode]  {
     return try  FfiConverterSequenceTypeProxyNode.lift(try rustCallWithError(FfiConverterTypeSubscriptionError_lift) {
     uniffi_pocket_core_fn_func_parse_clash_yaml(
         FfiConverterData.lower(yamlBytes),$0
+    )
+})
+}
+/**
+ * Both input and output ranges are inclusive. Ignore completed bytes beyond EOF.
+ */
+public func planDownloadRanges(totalBytes: UInt64, chunkBytes: UInt64, completedRangesJson: String)throws  -> [DownloadRange]  {
+    return try  FfiConverterSequenceTypeDownloadRange.lift(try rustCallWithError(FfiConverterTypeTransferError_lift) {
+    uniffi_pocket_core_fn_func_plan_download_ranges(
+        FfiConverterUInt64.lower(totalBytes),
+        FfiConverterUInt64.lower(chunkBytes),
+        FfiConverterString.lower(completedRangesJson),$0
+    )
+})
+}
+/**
+ * Totals count compressed payload bytes only, in target manifest order.
+ * Matching metadata is a planning hint. Verify the final artifact independently.
+ */
+public func planZipReuse(baselineZipPath: String, targetManifestEntriesJson: String)throws  -> ZipReusePlan  {
+    return try  FfiConverterTypeZipReusePlan_lift(try rustCallWithError(FfiConverterTypeTransferError_lift) {
+    uniffi_pocket_core_fn_func_plan_zip_reuse(
+        FfiConverterString.lower(baselineZipPath),
+        FfiConverterString.lower(targetManifestEntriesJson),$0
+    )
+})
+}
+public func sha256FileHex(path: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeTransferError_lift) {
+    uniffi_pocket_core_fn_func_sha256_file_hex(
+        FfiConverterString.lower(path),$0
     )
 })
 }
@@ -1656,6 +2806,17 @@ public func sealEnvironmentBundle(bundleJson: String, passphrase: String)throws 
     )
 })
 }
+/**
+ * Compare only network origins. Never treat two invalid or opaque URLs as equal.
+ */
+public func vaultOriginMatches(savedOrigin: String, currentUrl: String) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+    uniffi_pocket_core_fn_func_vault_origin_matches(
+        FfiConverterString.lower(savedOrigin),
+        FfiConverterString.lower(currentUrl),$0
+    )
+})
+}
 
 private enum InitializationResult {
     case ok
@@ -1672,10 +2833,22 @@ private let initializationResult: InitializationResult = {
     if bindings_contract_version != scaffolding_contract_version {
         return InitializationResult.contractVersionMismatch
     }
+    if (uniffi_pocket_core_checksum_func_core_version() != 16497) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_pocket_core_checksum_func_compile_webkit_content_rules() != 4987) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_pocket_core_checksum_func_should_block_request() != 5879) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_pocket_core_checksum_func_filter_cookies_for_url() != 13095) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_pocket_core_checksum_func_merge_cookie_sets() != 61890) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_pocket_core_checksum_func_parse_set_cookie_header() != 37779) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_pocket_core_checksum_func_compile_injection_script() != 50258) {
@@ -1685,6 +2858,30 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_pocket_core_checksum_func_generate_random_profile() != 57157) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_pocket_core_checksum_func_memory_delete_item() != 40882) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_pocket_core_checksum_func_memory_search() != 41251) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_pocket_core_checksum_func_memory_stats() != 10563) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_pocket_core_checksum_func_memory_upsert_item() != 44663) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_pocket_core_checksum_func_classify_node_region() != 43724) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_pocket_core_checksum_func_evaluate_dns_leak_risk() != 60059) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_pocket_core_checksum_func_rank_proxy_candidates() != 37269) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_pocket_core_checksum_func_sanitize_diagnostic_text() != 39470) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_pocket_core_checksum_func_default_subscription_name() != 12953) {
@@ -1702,6 +2899,15 @@ private let initializationResult: InitializationResult = {
     if (uniffi_pocket_core_checksum_func_parse_clash_yaml() != 52136) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_pocket_core_checksum_func_plan_download_ranges() != 51929) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_pocket_core_checksum_func_plan_zip_reuse() != 2338) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_pocket_core_checksum_func_sha256_file_hex() != 11783) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_pocket_core_checksum_func_cookies_json_to_netscape() != 35753) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -1715,6 +2921,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_pocket_core_checksum_func_seal_environment_bundle() != 8109) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_pocket_core_checksum_func_vault_origin_matches() != 26387) {
         return InitializationResult.apiChecksumMismatch
     }
 

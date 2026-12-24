@@ -11,6 +11,7 @@ let package = Package(
             name: "PocketBrowserCore",
             dependencies: [
                 .product(name: "CArgon2", package: "RustCore"),
+                .product(name: "PocketCoreHostSupport", package: "RustCore", condition: .when(platforms: [.macOS])),
                 .product(name: "PocketCoreSupport", package: "RustCore", condition: .when(platforms: [.iOS]))
             ],
             path: "PocketChatIPad/Core/Portable"

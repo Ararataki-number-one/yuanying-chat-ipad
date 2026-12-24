@@ -38,19 +38,27 @@ try {
             'cookies_netscape_to_json', 'default_subscription_name', 'evaluate_self_check',
             'extract_single_subscription_url', 'fetch_subscription', 'generate_random_profile',
             'generate_totp', 'normalize_subscription_url', 'open_environment_bundle',
-            'parse_clash_yaml', 'seal_environment_bundle', 'should_block_request'
+            'parse_clash_yaml', 'seal_environment_bundle', 'should_block_request',
+            'core_version', 'memory_upsert_item', 'memory_search', 'memory_delete_item',
+            'memory_stats', 'vault_origin_matches', 'classify_node_region',
+            'rank_proxy_candidates', 'evaluate_dns_leak_risk', 'sanitize_diagnostic_text',
+            'plan_download_ranges', 'plan_zip_reuse', 'sha256_file_hex',
+            'parse_set_cookie_header', 'filter_cookies_for_url', 'merge_cookie_sets'
         ) | ForEach-Object { "uniffi_pocket_core_fn_func_$_" }
         $expectedJni = @(
             'Version', 'CleanSubscriptionUrl', 'ExtractSubscriptionUrls', 'ParseSubscriptionPayload',
             'CompileFingerprint', 'EvaluateFingerprintSelfCheck', 'SealBundleV2', 'OpenBundleV2',
-            'GenerateTotp', 'CheckAdblockUrl'
+            'GenerateTotp', 'CheckAdblockUrl', 'MemoryUpsert', 'MemorySearch',
+            'MemoryDelete', 'MemoryStats', 'VaultOriginMatches', 'ClassifyRegion',
+            'RankProxyCandidates', 'EvaluateDnsLeak', 'SanitizeDiagnostic',
+            'PlanDownloadRanges', 'PlanZipReuse', 'FilterCookiesForUrl', 'MergeCookies'
         ) | ForEach-Object { "Java_local_pocketchat_PocketRustCore_native$_" }
         $api = @($names -cmatch '^uniffi_pocket_core_fn_func_' | Sort-Object)
         $jni = @($names -cmatch '^Java_local_pocketchat_PocketRustCore_native')
-        if ($api.Count -ne 15 -or (Compare-Object $expectedApi $api -CaseSensitive)) {
+        if ($api.Count -ne 31 -or (Compare-Object $expectedApi $api -CaseSensitive)) {
             throw "Unexpected UniFFI exports in $File"
         }
-        if ($jni.Count -ne 10 -or (Compare-Object $expectedJni $jni -CaseSensitive)) {
+        if ($jni.Count -ne 23 -or (Compare-Object $expectedJni $jni -CaseSensitive)) {
             throw "Unexpected JNI exports in $File"
         }
         Write-Host "$Machine ELF64 DYN, $($segments.Count) PT_LOAD x 0x4000, $($api.Count) UniFFI + $($jni.Count) JNI, $((Get-Item $File).Length) bytes"

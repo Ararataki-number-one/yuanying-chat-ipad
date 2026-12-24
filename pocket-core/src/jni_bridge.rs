@@ -39,6 +39,14 @@ struct Jni {
 }
 
 impl Jni {
+    fn optional(&self, string: Object) -> Result<Option<String>, Failure> {
+        (!string.is_null()).then(|| self.read(string)).transpose()
+    }
+
+    fn json<T: serde::de::DeserializeOwned>(&self, string: Object) -> Result<T, Failure> {
+        checked(serde_json::from_str(&self.read(string)?))
+    }
+
     // SAFETY: only called from JVM-provided static method entry points.
     unsafe fn from_env(env: Env) -> Option<Self> {
         // JNINativeInterface_ in both the JDK and Android NDK reserves slots 0..3.
@@ -86,6 +94,10 @@ impl Jni {
 enum Failure {
     Invalid,
     Pending,
+}
+
+fn checked<T, E>(result: Result<T, E>) -> Result<T, Failure> {
+    result.map_err(|_| Failure::Invalid)
 }
 
 // JNI writes NUL as C0 80 and supplementary characters as paired UTF-16 surrogates.
@@ -160,7 +172,7 @@ fn invoke<T: Serialize>(
     class: Object,
     action: impl FnOnce(&Jni) -> Result<T, Failure> + UnwindSafe,
 ) -> Object {
-    // SAFETY: the ten exports below are the only callers and pass the JVM's JNIEnv*.
+    // SAFETY: the exports below are the only callers and pass the JVM's JNIEnv*.
     let Some(jni) = (unsafe { Jni::from_env(env) }) else {
         return ptr::null_mut();
     };
@@ -187,9 +199,10 @@ pub extern "system" fn Java_local_pocketchat_PocketRustCore_nativeVersion(
     class: Object,
 ) -> Object {
     invoke(env, class, |_| {
+        let info = crate::core_version();
         Ok(json!({
-            "version": env!("CARGO_PKG_VERSION"), "engine":"pocket-core-rust", "abi":"direct-jni",
-            "modules":["subscription","fingerprint","vault","adblock"]
+            "version": info.version, "engine":"pocket-core-rust", "abi":"direct-jni",
+            "modules": info.modules
         }))
     })
 }
@@ -323,6 +336,221 @@ pub extern "system" fn Java_local_pocketchat_PocketRustCore_nativeCheckAdblockUr
         Ok(json!({
             "blocked":should_block_url(jni.read(url)?), "rule_count":adblock_rule_count()
         }))
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_local_pocketchat_PocketRustCore_nativeMemoryUpsert(
+    env: Env,
+    class: Object,
+    db: Object,
+    item: Object,
+) -> Object {
+    invoke(env, class, |jni| {
+        checked(crate::memory_upsert_item(jni.read(db)?, jni.json(item)?))
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_local_pocketchat_PocketRustCore_nativeMemorySearch(
+    env: Env,
+    class: Object,
+    db: Object,
+    env_id: Object,
+    kind: Object,
+    query: Object,
+    limit: i32,
+) -> Object {
+    invoke(env, class, |jni| {
+        checked(crate::memory_search(
+            jni.read(db)?,
+            jni.optional(env_id)?,
+            jni.optional(kind)?,
+            jni.read(query)?,
+            checked(limit.try_into())?,
+        ))
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_local_pocketchat_PocketRustCore_nativeMemoryDelete(
+    env: Env,
+    class: Object,
+    db: Object,
+    id: Object,
+) -> Object {
+    invoke(env, class, |jni| {
+        checked(crate::memory_delete_item(jni.read(db)?, jni.read(id)?))
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_local_pocketchat_PocketRustCore_nativeMemoryStats(
+    env: Env,
+    class: Object,
+    db: Object,
+    env_id: Object,
+) -> Object {
+    invoke(env, class, |jni| {
+        checked(crate::memory_stats(jni.read(db)?, jni.optional(env_id)?))
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_local_pocketchat_PocketRustCore_nativeVaultOriginMatches(
+    env: Env,
+    class: Object,
+    saved: Object,
+    current: Object,
+) -> Object {
+    invoke(env, class, |jni| {
+        Ok(crate::vault_origin_matches(
+            jni.read(saved)?,
+            jni.read(current)?,
+        ))
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_local_pocketchat_PocketRustCore_nativeClassifyRegion(
+    env: Env,
+    class: Object,
+    name: Object,
+    host: Object,
+) -> Object {
+    invoke(env, class, |jni| {
+        Ok(crate::classify_node_region(
+            jni.read(name)?,
+            jni.read(host)?,
+        ))
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_local_pocketchat_PocketRustCore_nativeRankProxyCandidates(
+    env: Env,
+    class: Object,
+    candidates: Object,
+    preferred: Object,
+) -> Object {
+    invoke(env, class, |jni| {
+        checked(crate::rank_proxy_candidates(
+            jni.read(candidates)?,
+            jni.optional(preferred)?,
+        ))
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_local_pocketchat_PocketRustCore_nativeEvaluateDnsLeak(
+    env: Env,
+    class: Object,
+    servers: Object,
+    proxy: u8,
+    doh: u8,
+    exit: Object,
+    resolver: Object,
+) -> Object {
+    invoke(env, class, |jni| {
+        Ok(crate::evaluate_dns_leak_risk(
+            jni.json(servers)?,
+            proxy != 0,
+            doh != 0,
+            jni.optional(exit)?,
+            jni.optional(resolver)?,
+        ))
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_local_pocketchat_PocketRustCore_nativeSanitizeDiagnostic(
+    env: Env,
+    class: Object,
+    raw: Object,
+) -> Object {
+    invoke(env, class, |jni| {
+        Ok(crate::sanitize_diagnostic_text(jni.read(raw)?))
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_local_pocketchat_PocketRustCore_nativePlanDownloadRanges(
+    env: Env,
+    class: Object,
+    total: i64,
+    chunk: i64,
+    completed: Object,
+) -> Object {
+    invoke(env, class, |jni| {
+        checked(crate::plan_download_ranges(
+            checked(total.try_into())?,
+            checked(chunk.try_into())?,
+            jni.read(completed)?,
+        ))
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_local_pocketchat_PocketRustCore_nativePlanZipReuse(
+    env: Env,
+    class: Object,
+    path: Object,
+    manifest: Object,
+) -> Object {
+    // A null manifest asks for the file digest only. An empty array is a real manifest.
+    if manifest.is_null() {
+        return invoke(env, class, |jni| {
+            checked(crate::sha256_file_hex(jni.read(path)?))
+        });
+    }
+    invoke(env, class, |jni| {
+        checked(crate::plan_zip_reuse(jni.read(path)?, jni.read(manifest)?))
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_local_pocketchat_PocketRustCore_nativeFilterCookiesForUrl(
+    env: Env,
+    class: Object,
+    input: Object,
+    url: Object,
+    now: i64,
+) -> Object {
+    #[derive(Serialize)]
+    #[serde(untagged)]
+    enum Cookies {
+        Parsed(crate::BrowserCookie),
+        Filtered(Vec<crate::BrowserCookie>),
+    }
+    invoke(env, class, |jni| {
+        let text = jni.read(input)?;
+        let url = jni.read(url)?;
+        if text
+            .trim_start()
+            .get(..11)
+            .is_some_and(|s| s.eq_ignore_ascii_case("Set-Cookie:"))
+        {
+            checked(crate::parse_set_cookie_header(text, url, now)).map(Cookies::Parsed)
+        } else {
+            checked(crate::filter_cookies_for_url(text, url, now)).map(Cookies::Filtered)
+        }
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_local_pocketchat_PocketRustCore_nativeMergeCookies(
+    env: Env,
+    class: Object,
+    existing: Object,
+    incoming: Object,
+    max_count: i32,
+) -> Object {
+    invoke(env, class, |jni| {
+        checked(crate::merge_cookie_sets(
+            jni.read(existing)?,
+            jni.read(incoming)?,
+            checked(max_count.try_into())?,
+        ))
     })
 }
 

@@ -9,6 +9,7 @@ struct Overview: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 let profile = w.current
+                MemorySearchPanel()
                 Bento {
                     HStack(spacing: 14) {
                         ZStack {
@@ -114,15 +115,13 @@ struct Inspector: View {
                 Bento {
                     Label(w.current.name, systemImage: "lock.shield").font(.headline)
                     StatusPill("已隔离", p.accent)
-                    Text("WebKit 存储 ID").font(.caption).foregroundStyle(p.sub)
-                    Text(w.current.id.uuidString).font(.caption.monospaced()).textSelection(.enabled)
+                    Text("独立 WebKit 存储").font(.caption).foregroundStyle(p.sub)
                 }
                 Bento {
                     section("网络出口", .network)
-                    Text(w.current.route.summary).font(.subheadline).foregroundStyle(p.sub)
+                    Text(w.current.route.diagnosticSummary).font(.subheadline).foregroundStyle(p.sub)
                     if let reading = w.reading {
-                        Text(reading.ip).font(.body.weight(.semibold).monospacedDigit()).textSelection(.enabled)
-                        Text("\(reading.region) · \(reading.milliseconds) ms").monospacedDigit()
+                        Text(reading.diagnosticSummary).monospacedDigit()
                         if let date = w.session.measuredAt {
                             Text(date, style: .relative).font(.caption2).foregroundStyle(p.sub)
                         }
@@ -189,9 +188,11 @@ struct SettingsPanel: View {
         ScrollView {
             VStack(spacing: 16) {
                 AppUpdateCard()
+                MemorySettings()
                 Bento {
                     Label("引擎状态", systemImage: "cpu").font(.headline)
-                    StatusPill(RustCoreBridge.engineName, p.accent)
+                    Text(RustCoreBridge.engineStatus).font(.subheadline.weight(.semibold))
+                        .foregroundStyle(p.accent).fixedSize(horizontal: false, vertical: true)
                     Text(RustCoreBridge.usesRust ? "17 项指纹自检 · 62 条拦截规则" : "19 项指纹自检 · 19 条第三方域名规则")
                         .font(.subheadline).foregroundStyle(p.sub)
                     Divider()
@@ -253,8 +254,33 @@ struct SettingsPanel: View {
             Button(deleting ? "删除环境" : "重置登录", role: .destructive) { w.reset(delete: deleting) }
             Button("取消", role: .cancel) {}
         } message: {
-            Text(deleting ? "标签、网站数据、密码本、订阅节点和下载文件均会被删除。此操作无法撤销。" :
-                    "将关闭标签，清空 Cookie、缓存和网站存储。保留环境配置、密码本与下载文件。")
+            Text(deleting ? "此环境的记忆、标签、网站数据、密码本、订阅节点和下载文件均会被删除。此操作无法撤销。" :
+                    "将关闭标签，清空历史、Cookie、缓存和网站存储。保留书签、笔记、环境配置、密码本与下载文件。")
+        }
+    }
+}
+
+private struct MemorySettings: View {
+    @Environment(Workspace.self) private var w
+    @Environment(\.palette) private var p
+    @State private var clearing = false
+
+    var body: some View {
+        Bento {
+            Label("留白记忆", systemImage: "books.vertical").font(.headline)
+            Toggle("在本机记录浏览历史", isOn: Binding(
+                get: { w.memory.recordHistory }, set: { w.memory.recordHistory = $0 }
+            ))
+            Text("所有环境共用此开关。每个环境最多保留 200 条历史，链接会去掉查询参数和片段。关闭后保留已有记录。")
+                .font(.footnote).foregroundStyle(p.sub)
+            Button("清除当前环境的历史", role: .destructive) { clearing = true }
+                .confirmationDialog("清除「\(w.current.name)」的浏览历史？", isPresented: $clearing, titleVisibility: .visible) {
+                    Button("清除历史", role: .destructive) {
+                        let task = w.memory.clear(w.current.id, historyOnly: true)
+                        Task { w.notice = await task.value ? "历史已清除。" : "清除失败，请稍后重试。" }
+                    }
+                    Button("取消", role: .cancel) {}
+                }
         }
     }
 }

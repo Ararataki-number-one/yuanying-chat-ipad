@@ -18,6 +18,14 @@ struct ProxyRoute: Codable, Equatable, Sendable {
         return "\(kind.rawValue) · \(display):\(port)"
     }
 
+    /// Keep endpoint details in the editor and out of diagnostics, including DNS names.
+    var diagnosticSummary: String {
+        guard !isSystem else { return RustCoreBridge.sanitizeDiagnosticText(raw: summary) }
+        let region = RustCoreBridge.classifyNodeRegion(name: "", host: host)
+        let hint = region.code == "UN" ? "独立代理" : "节点 · \(region.label)"
+        return RustCoreBridge.sanitizeDiagnosticText(raw: "\(kind.rawValue) · \(hint)")
+    }
+
     static func endpoint(_ kind: ProxyKind, _ server: String, _ port: String) throws -> ProxyRoute {
         if kind == .system { return ProxyRoute() }
         var host = server.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -64,6 +72,11 @@ struct ProxyNode: Codable, Identifiable, Sendable {
     let endpoint: ProxyRoute?
     let username: String
     let password: String
+    // Optional for libraries imported before 1.1. Store only the hint for gateway-only hosts.
+    var regionHint: String?
+    var regionLabel: String {
+        regionHint ?? RustCoreBridge.classifyNodeRegion(name: name, host: endpoint?.host ?? "").label
+    }
 }
 
 enum NetworkIssue: LocalizedError {

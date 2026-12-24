@@ -112,6 +112,7 @@ private struct AddressChrome: View {
     let grid: () -> Void
     @State private var text = ""
     @FocusState private var editing: Bool
+    @State private var bookmark: MemoryEntry?
 
     var body: some View {
         ChromeCluster {
@@ -155,6 +156,7 @@ private struct AddressChrome: View {
             }
         }
         .onChange(of: tab.address, initial: true) { _, _ in if !editing { sync() } }
+        .sheet(item: $bookmark) { MemoryEditor(entry: $0) }
         .onChange(of: editing) { _, focused in
             if focused { text = tab.home ? "" : tab.address }
             else { sync() }
@@ -168,6 +170,15 @@ private struct AddressChrome: View {
     private var actions: some View {
         Menu {
             Button("新建标签页", systemImage: "plus") { tab.capture(); w.open() }
+            Button("添加书签", systemImage: "bookmark") {
+                guard let url = tab.webView.url,
+                      let page = MemoryEntry.page(url, title: tab.title, environment: tab.environment, bookmark: true)
+                else {
+                    w.notice = "此页不是普通网页，或链接可能含有敏感信息，无法添加书签。"
+                    return
+                }
+                bookmark = page
+            }.disabled(tab.home || !tab.ready)
             if narrow {
                 Button("后退", systemImage: "chevron.left") { tab.webView.goBack() }.disabled(!tab.back)
                 Button("前进", systemImage: "chevron.right") { tab.webView.goForward() }.disabled(!tab.forward)

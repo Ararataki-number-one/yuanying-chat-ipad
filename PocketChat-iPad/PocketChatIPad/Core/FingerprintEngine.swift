@@ -66,10 +66,16 @@ enum FingerprintEngine {
         #else
         let rows = try JSONDecoder().decode([ProbeResult].self, from: Data(response.utf8))
         #endif
-        guard rows.count == probeCount, Set(rows.map(\.id)).count == rows.count else {
+        // The page can tamper with both labels and values. Redact before storing results
+        // so the inspector and fingerprint panel cannot expose raw diagnostic text.
+        let sanitized = rows.map { row in
+            ProbeResult(name: RustCoreBridge.sanitizeDiagnosticText(raw: row.name), passed: row.passed,
+                        detail: RustCoreBridge.sanitizeDiagnosticText(raw: row.detail), status: row.status)
+        }
+        guard sanitized.count == probeCount, Set(sanitized.map(\.id)).count == sanitized.count else {
             throw FingerprintProfile.InvalidSetting(message: "网页返回的自检结果不完整。")
         }
-        return rows
+        return sanitized
     }
 
     private static let privacyJS = #"""

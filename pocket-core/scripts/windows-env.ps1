@@ -1,5 +1,9 @@
-# Dot-source for 'cargo test' on a rustup Windows GNU host with just the NDK.
+# Dot-source for 'cargo test' on a rustup Windows GNU host.
 param([string]$NdkRoot)
+
+if (!(Get-Command rustc.exe -ErrorAction SilentlyContinue) -and (Test-Path "$HOME/.cargo/bin/rustc.exe")) {
+    $env:PATH = "$HOME/.cargo/bin;$env:PATH"
+}
 
 if (-not $NdkRoot) {
     $candidates = @($env:ANDROID_NDK_HOME, $env:ANDROID_NDK_ROOT)
@@ -36,4 +40,17 @@ if ((rustc -vV) -match '^host: x86_64-pc-windows-gnu') {
     }
     $env:PATH = "$hostDir;$env:PATH"
     $env:CARGO_TARGET_X86_64_PC_WINDOWS_GNU_RUSTFLAGS = '-C linker=rust-lld.exe -C linker-flavor=ld.lld'
+    # rustup ships the GNU runtime but no C headers. When GCC isn't installed,
+    # compile bundled SQLite with NDK Clang and a MinGW-w64 header tree.
+    if (!$env:CC_x86_64_pc_windows_gnu -and !(Get-Command gcc.exe -ErrorAction SilentlyContinue)) {
+        $include = if ($env:MINGW64_INCLUDE) { $env:MINGW64_INCLUDE } else { "$hostDir/msys2/mingw64/include" }
+        if (Test-Path -LiteralPath "$include/_mingw.h") {
+            $env:CC_x86_64_pc_windows_gnu = "$NdkBin/clang.exe"
+            $env:AR_x86_64_pc_windows_gnu = "$NdkBin/llvm-ar.exe"
+            $env:CC_SHELL_ESCAPED_FLAGS = '1'
+            $env:CFLAGS_x86_64_pc_windows_gnu = '--target=x86_64-w64-windows-gnu -isystem "' + $include.Replace('\', '/') + '"'
+        } else {
+            Write-Warning 'Host SQLite needs MinGW headers. Run scripts/install-windows-headers.ps1 or set MINGW64_INCLUDE, then dot-source this script again.'
+        }
+    }
 }

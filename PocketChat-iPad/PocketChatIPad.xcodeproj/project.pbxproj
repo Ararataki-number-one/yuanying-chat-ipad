@@ -54,6 +54,10 @@
 			isa = PBXBuildFile;
 			fileRef = B50E04F4265EE7F049FBE41B;
 		};
+		E4149FBCD10C17AD7A81C237 = {
+			isa = PBXBuildFile;
+			fileRef = A47CA6C3850C4ECF070BA5C5;
+		};
 		5D31CE737FF66BDF7E80B178 = {
 			isa = PBXBuildFile;
 			fileRef = F4BBF07CF761755E1CA013E6;
@@ -61,6 +65,10 @@
 		6E045EEF442C1301CD10F042 = {
 			isa = PBXBuildFile;
 			fileRef = 0B664D4147C919CBFA6DF76B;
+		};
+		E680DC7163F745D9E3ADC84A = {
+			isa = PBXBuildFile;
+			fileRef = 3E66E7C08D8EFF3BCA0944C0;
 		};
 		190621169D4F23CFD9B63E86 = {
 			isa = PBXBuildFile;
@@ -74,6 +82,10 @@
 			isa = PBXBuildFile;
 			fileRef = C7790BB19E37C713841B5A26;
 		};
+		94949732AD45B31B5132AB1A = {
+			isa = PBXBuildFile;
+			fileRef = D9410D7C3819E23CBBD9810C;
+		};
 		446103F615E373143D4A2226 = {
 			isa = PBXBuildFile;
 			fileRef = 5F6EC0625DDBE2DC325B014F;
@@ -81,6 +93,14 @@
 		2FE93A34CB2648E9C14FE862 = {
 			isa = PBXBuildFile;
 			fileRef = D7A369C493ABE1FA35F5707C;
+		};
+		9ACD5DFCAE45982D85DBAFB2 = {
+			isa = PBXBuildFile;
+			fileRef = B59B5507D49BCB15C245DF3B;
+		};
+		9A5392219705677DC937050E = {
+			isa = PBXBuildFile;
+			fileRef = DD85A340BF6A084AD424172C;
 		};
 		6DDC8931A0465044B3D2B251 = {
 			isa = PBXBuildFile;
@@ -118,6 +138,10 @@
 			isa = PBXBuildFile;
 			fileRef = 2B96DD73F2EC3DDD8E2871B0;
 		};
+		AA7F6D27B8CE68493E41D74F = {
+			isa = PBXBuildFile;
+			fileRef = D80FE5885B3B1C2A01618B2E;
+		};
 		E62DA78CAC1364063248ED81 = {
 			isa = PBXBuildFile;
 			fileRef = 7586D6E924132A782F66E304;
@@ -146,6 +170,10 @@
 			isa = PBXBuildFile;
 			fileRef = C53DA5C162DD3599EB317631;
 		};
+		2B1187BBEFCA9946C9E1686D = {
+			isa = PBXBuildFile;
+			fileRef = 0BA7FEB48C754A651547FAA4;
+		};
 		7DF4C032FB8365E4AA4A33B2 = {
 			isa = PBXBuildFile;
 			fileRef = 5BB49E7BE8277B9BC8C8EC72;
@@ -158,6 +186,10 @@
 			isa = PBXBuildFile;
 			fileRef = EDA53026D7D60B37D80C8D00;
 		};
+		DF6C201441806F3891D190F4 = {
+			isa = PBXBuildFile;
+			fileRef = D069A41F80E4E9C7816480D6;
+		};
 		23746A8192F52FC0DC1D8037 = {
 			isa = PBXBuildFile;
 			fileRef = C12272373D4EC0D9DD3C6B18;
@@ -165,6 +197,10 @@
 		45D69CC92A9F67696B2623A4 = {
 			isa = PBXBuildFile;
 			fileRef = 5A9AA356B26DF722BBD831BF;
+		};
+		F2BCD76A6CA6A05298FCF39E = {
+			isa = PBXBuildFile;
+			fileRef = 7B3B750A071F99509B1E14BB;
 		};
 		EEC2B8A2E54FA3D7EBFFC582 = {
 			isa = PBXBuildFile;
@@ -263,6 +299,12 @@
 			path = CookieCodec.swift;
 			sourceTree = "<group>";
 		};
+		A47CA6C3850C4ECF070BA5C5 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = CookieSuffixes.swift;
+			sourceTree = "<group>";
+		};
 		F4BBF07CF761755E1CA013E6 = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -273,6 +315,12 @@
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = FingerprintProfile.swift;
+			sourceTree = "<group>";
+		};
+		3E66E7C08D8EFF3BCA0944C0 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = MemoryLibrary.swift;
 			sourceTree = "<group>";
 		};
 		1386F8BC278C969EB3C9B5D6 = {
@@ -293,6 +341,12 @@
 			path = ProxyYAML.swift;
 			sourceTree = "<group>";
 		};
+		D9410D7C3819E23CBBD9810C = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = RustCookies.swift;
+			sourceTree = "<group>";
+		};
 		5F6EC0625DDBE2DC325B014F = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -303,6 +357,18 @@
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = RustFingerprint.swift;
+			sourceTree = "<group>";
+		};
+		B59B5507D49BCB15C245DF3B = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = RustMemory.swift;
+			sourceTree = "<group>";
+		};
+		DD85A340BF6A084AD424172C = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = RustRouting.swift;
 			sourceTree = "<group>";
 		};
 		681CAA0F8F6CC99916EA9CC5 = {
@@ -371,6 +437,12 @@
 			path = FingerprintPanel.swift;
 			sourceTree = "<group>";
 		};
+		D80FE5885B3B1C2A01618B2E = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = MemorySearchPanel.swift;
+			sourceTree = "<group>";
+		};
 		7586D6E924132A782F66E304 = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -413,6 +485,12 @@
 			path = BrowserPolicyTests.swift;
 			sourceTree = "<group>";
 		};
+		0BA7FEB48C754A651547FAA4 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = CookieEngineTests.swift;
+			sourceTree = "<group>";
+		};
 		5BB49E7BE8277B9BC8C8EC72 = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -431,6 +509,12 @@
 			path = FingerprintTests.swift;
 			sourceTree = "<group>";
 		};
+		D069A41F80E4E9C7816480D6 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = MemoryTests.swift;
+			sourceTree = "<group>";
+		};
 		C12272373D4EC0D9DD3C6B18 = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -441,6 +525,12 @@
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = ProxyTests.swift;
+			sourceTree = "<group>";
+		};
+		7B3B750A071F99509B1E14BB = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = RoutingTests.swift;
 			sourceTree = "<group>";
 		};
 		4EC1A45866A9FCDCDB917A57 = {
@@ -503,13 +593,18 @@
 				895F2A48F3D45AB7532A3996,
 				9100C7E94DB13DAA55C1E7B5,
 				B50E04F4265EE7F049FBE41B,
+				A47CA6C3850C4ECF070BA5C5,
 				F4BBF07CF761755E1CA013E6,
 				0B664D4147C919CBFA6DF76B,
+				3E66E7C08D8EFF3BCA0944C0,
 				1386F8BC278C969EB3C9B5D6,
 				6F15F66F9044231BC47A695F,
 				C7790BB19E37C713841B5A26,
+				D9410D7C3819E23CBBD9810C,
 				5F6EC0625DDBE2DC325B014F,
 				D7A369C493ABE1FA35F5707C,
+				B59B5507D49BCB15C245DF3B,
+				DD85A340BF6A084AD424172C,
 				681CAA0F8F6CC99916EA9CC5,
 				67312D3C7496424203EB850C,
 			);
@@ -551,6 +646,7 @@
 			children = (
 				0798A46558A90D0E9E4CE351,
 				2B96DD73F2EC3DDD8E2871B0,
+				D80FE5885B3B1C2A01618B2E,
 				7586D6E924132A782F66E304,
 				576199A9050D5BC2180F32BB,
 				DB5DEFDF6865A8913EAE4D30,
@@ -580,11 +676,14 @@
 			children = (
 				B8B3FE5A0F412CA648424D89,
 				C53DA5C162DD3599EB317631,
+				0BA7FEB48C754A651547FAA4,
 				5BB49E7BE8277B9BC8C8EC72,
 				79BE4B911B822A2972A05BC4,
 				EDA53026D7D60B37D80C8D00,
+				D069A41F80E4E9C7816480D6,
 				C12272373D4EC0D9DD3C6B18,
 				5A9AA356B26DF722BBD831BF,
+				7B3B750A071F99509B1E14BB,
 				4EC1A45866A9FCDCDB917A57,
 			);
 			path = PocketBrowserCoreTests;
@@ -724,13 +823,18 @@
 				70D96EA539BC1D6FC6613CE7,
 				89840AFA8599EB369508F65E,
 				2489B52D27802CF98ED20BE9,
+				E4149FBCD10C17AD7A81C237,
 				5D31CE737FF66BDF7E80B178,
 				6E045EEF442C1301CD10F042,
+				E680DC7163F745D9E3ADC84A,
 				190621169D4F23CFD9B63E86,
 				8B7ABD6ABFFC0ACC93F9BCAF,
 				A90D1D3317F3F95A9A0AB426,
+				94949732AD45B31B5132AB1A,
 				446103F615E373143D4A2226,
 				2FE93A34CB2648E9C14FE862,
+				9ACD5DFCAE45982D85DBAFB2,
+				9A5392219705677DC937050E,
 				6DDC8931A0465044B3D2B251,
 				CFB44F1588294BCFD70E82DF,
 				A5E28F5FAD2A86EAD22C40EC,
@@ -738,6 +842,7 @@
 				0982BD8E4C82B3BA42845DEC,
 				3B3ECD9BC3234502E0858235,
 				3DA92D0B0FE20E5E216C51DF,
+				AA7F6D27B8CE68493E41D74F,
 				E62DA78CAC1364063248ED81,
 				90693896B4DAF35DC4600841,
 				3D5E38CE37664C03B29513E3,
@@ -752,11 +857,14 @@
 			files = (
 				9083601FF13C6B81BC060B60,
 				F0B3B2D000B8B08B6625017E,
+				2B1187BBEFCA9946C9E1686D,
 				7DF4C032FB8365E4AA4A33B2,
 				D64B482C34793A39292234F9,
 				CB4AACFA2CD1943427001E2B,
+				DF6C201441806F3891D190F4,
 				23746A8192F52FC0DC1D8037,
 				45D69CC92A9F67696B2623A4,
+				F2BCD76A6CA6A05298FCF39E,
 				EEC2B8A2E54FA3D7EBFFC582,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -776,9 +884,9 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = app.pocketchat.PocketChatIPad;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -801,9 +909,9 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = app.pocketchat.PocketChatIPad;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -826,9 +934,9 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = app.pocketchat.PocketBrowserCoreTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -850,9 +958,9 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = app.pocketchat.PocketBrowserCoreTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";

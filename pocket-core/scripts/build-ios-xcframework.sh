@@ -21,12 +21,18 @@ build_archive() {
     local compiler archiver
     compiler="$(xcrun --sdk "$sdk" --find clang)"
     archiver="$(xcrun --sdk "$sdk" --find ar)"
-    # Scope cc-rs (ring) and SDK selection to each target. Bindgen runs on macOS.
-    env "CC_$suffix=$compiler" "AR_$suffix=$archiver" SDKROOT="$sdk_path" \
+    # cc-rs derives the clang target and -isysroot for ring and bundled SQLite.
+    # Set both spellings so inherited target overrides cannot select a different SDK.
+    test -d "$sdk_path" && test -x "$compiler" && test -x "$archiver" || return 1
+    env "CC_$triple=$compiler" "AR_$triple=$archiver" \
+        "CC_$suffix=$compiler" "AR_$suffix=$archiver" SDKROOT="$sdk_path" \
         IPHONEOS_DEPLOYMENT_TARGET="$deployment" \
         cargo rustc --locked --release -p pocket-core --lib --crate-type staticlib \
             --target "$triple" --target-dir "$target_dir"
-    test -s "$target_dir/$triple/release/libpocket_core.a"
+    local archive="$target_dir/$triple/release/libpocket_core.a"
+    test -s "$archive"
+    # Require a definition in each slice, not an unresolved reference to system SQLite.
+    xcrun nm -gU "$archive" | grep -E '[[:space:]]_sqlite3_open_v2$' >/dev/null
 }
 
 build_archive aarch64-apple-ios iphoneos "$device_sdk"

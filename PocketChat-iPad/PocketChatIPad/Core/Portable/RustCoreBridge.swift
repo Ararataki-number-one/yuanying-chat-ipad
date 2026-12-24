@@ -17,7 +17,20 @@ enum RustCoreBridge {
     #else
     static let usesRust = false
     #endif
-    static var engineName: String { usesRust ? "Rust Core (UniFFI)" : "Swift Fallback" }
+    static let coreVersion: (version: String, modules: [String]) = {
+        #if canImport(PocketCoreFFI)
+        let core = PocketCore.coreVersion()
+        return (core.version, core.modules)
+        #else
+        return ("Swift Fallback", [])
+        #endif
+    }()
+
+    static var engineName: String { usesRust ? "Rust Core \(coreVersion.version) (UniFFI)" : "Swift Fallback" }
+    static var engineStatus: String {
+        guard usesRust else { return engineName }
+        return "\(engineName) · \(coreVersion.modules.count) 模块 (SQLite FTS5 / 路由 / Cookie / 保险库)"
+    }
 
     static func contentRules(allowing hosts: [String]) throws -> String {
         #if canImport(PocketCoreFFI)
@@ -28,6 +41,21 @@ enum RustCoreBridge {
     }
 
     #if canImport(PocketCoreFFI)
+    // Transfer planning is optional. WebKit remains responsible for live downloads.
+    static func planDownloadRanges(totalBytes: UInt64, chunkBytes: UInt64,
+                                   completedRangesJson: String) throws -> [PocketCore.DownloadRange] {
+        try PocketCore.planDownloadRanges(totalBytes: totalBytes, chunkBytes: chunkBytes,
+                                          completedRangesJson: completedRangesJson)
+    }
+
+    static func planZipReuse(baselineZipPath: String, targetManifestEntriesJson: String) throws -> PocketCore.ZipReusePlan {
+        try PocketCore.planZipReuse(baselineZipPath: baselineZipPath, targetManifestEntriesJson: targetManifestEntriesJson)
+    }
+
+    static func sha256FileHex(path: String) throws -> String {
+        try PocketCore.sha256FileHex(path: path)
+    }
+
     // Android uses this matcher for individual requests. iPadOS delegates
     // interception to WebKit and checks matcher parity in the hosted tests.
     static func shouldBlockRequest(requestUrl: String, pageHost: String, whitelistHosts: [String]) -> Bool {

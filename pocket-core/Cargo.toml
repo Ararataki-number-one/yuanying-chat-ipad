@@ -8,7 +8,7 @@ uniffi = { version = "0.31", default-features = false }
 
 [package]
 name = "pocket-core"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 publish = false
 
@@ -25,6 +25,9 @@ data-encoding = "2"
 flate2 = "1"
 getrandom = "0.2"
 hmac = "0.12"
+psl = "2"
+regex = "1"
+rusqlite = { version = "0.32", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 serde_yaml = "0.9"
@@ -41,9 +44,6 @@ reqwest = { version = "0.12", default-features = false, features = ["native-tls"
 
 [target.'cfg(not(windows))'.dependencies]
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-webpki-roots"] }
-
-[dev-dependencies]
-regex = "1"
 
 [profile.release]
 strip = "debuginfo"

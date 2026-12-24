@@ -1,6 +1,6 @@
 # PocketChat · pocket-core
 
-Android 和 iPadOS 26 共用一份 Rust 内核。`src/lib.rs` 通过 UniFFI 过程宏导出 15 个同步接口。核心不落盘、不保存口令、不记录请求地址。订阅下载、YAML 解析、口令派生和大批 Cookie 转换应放在后台线程。
+Android 和 iPadOS 26 共用一份 Rust 内核。v0.2.0 提供 8 个模块、31 个同步 UniFFI 函数和 23 个直连 JNI 方法。通过 `core_version()` 或 `nativeVersion()` 读取版本和模块列表。记忆库写入调用方指定的 SQLite 文件。订阅下载、数据库操作、口令派生、文件处理和大批 Cookie 转换应放在后台线程。
 
 | 目录 | 交付内容 |
 | --- | --- |
@@ -12,7 +12,7 @@ Android 和 iPadOS 26 共用一份 Rust 内核。`src/lib.rs` 通过 UniFFI 过�
 
 ## Windows 一键构建
 
-在仓库根目录运行。需要 rustup、Cargo、NDK r27c 和两个 Android target。脚本依次查找 `ANDROID_NDK_HOME`、`ANDROID_NDK_ROOT`、Android SDK 的 `ndk/27.2.12479018` 以及本机 PocketChat 工具链。也可直接传 `-NdkRoot`。
+在仓库根目录运行。需要 rustup、Cargo、NDK r27c 和两个 Android target。脚本依次查找 `ANDROID_NDK_HOME`、`ANDROID_NDK_ROOT`、Android SDK 的 `ndk/27.2.12479018` 以及本机 PocketChat 工具链。也可直接传 `-NdkRoot`。Windows GNU 主机编译内置 SQLite 需要 MinGW-w64 头文件。已有 GCC 的主机可直接使用。仅有 NDK Clang 时，将 `MINGW64_INCLUDE` 指向包含 `_mingw.h` 和 `pthread_time.h` 的目录，或先运行一次 `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\install-windows-headers.ps1`。脚本校验两个 MSYS2 包的 SHA-256，仅将头文件解压到 `target/host-tools`，清空该目录后需重装。
 
 ```powershell
 rustup target add aarch64-linux-android x86_64-linux-android
@@ -34,13 +34,25 @@ cargo clippy --locked --all-targets -- -D warnings
 node tests/fingerprint-js.cjs
 ```
 
-`tests/BindingSmoke.kt` 可在桌面 JVM 做额外验证。运行 `cargo build` 生成宿主库后，把该文件与生成的 `pocket_core.kt` 一起编译，类路径包括 Kotlin 标准库和 JNA。运行 `BindingSmokeKt` 时令 `jna.library.path` 指向绝对路径 `target/debug`，会调用 15 个接口并测量一万次匹配的耗时。
+`tests/BindingSmoke.kt` 可在桌面 JVM 做额外验证。点加载环境脚本并运行 `cargo build --locked --release` 生成宿主库后，把该文件与生成的 `pocket_core.kt` 一起编译，类路径包括 Kotlin 标准库和 JNA。运行 `BindingSmokeKt` 时令 `jna.library.path` 指向绝对路径 `target/release`，会调用 31 个接口并测量一万次匹配的耗时。
 
 ## PocketChat Android 直连 JNI
 
-Android 应用只需复制 `dist/android/` 下的两个 ABI 目录到 `app/src/main/jniLibs/`，通过 `System.loadLibrary("pocket_core")` 加载库。`local.pocketchat.PocketRustCore` 的十个静态 native 方法返回 JSON 字符串，成功时读取 `data`，失败时读取不含输入内容的 `error`。保留类和原生方法名，避免混淆破坏 JNI 符号匹配。此路径无需 JNA、Kotlin 绑定或额外 AAR。脚本会分别检查两个 ABI 的 15 个 UniFFI 函数和 10 个 JNI 方法名。
+Android 应用只需复制 `dist/android/` 下的两个 ABI 目录到 `app/src/main/jniLibs/`，通过 `System.loadLibrary("pocket_core")` 加载库。`local.pocketchat.PocketRustCore` 的 23 个静态 native 方法返回 JSON 字符串，成功时读取 `data`，失败时读取不含输入内容的 `error`。保留类和原生方法名，避免混淆破坏 JNI 符号匹配。此路径无需 JNA、Kotlin 绑定或额外 AAR。脚本会分别检查两个 ABI 的 31 个 UniFFI 函数和 23 个 JNI 方法名。
+
+所有 Java 声明和调用示例见 [PocketRustCore.java](tests/PocketRustCore.java)。可选的环境、类型和地区参数传 `null`，DNS 服务器列表传 JSON 字符串数组。为保持 23 个方法的约定，两个方法按输入区分操作。
+
+| 方法 | 输入与返回的 data |
+| --- | --- |
+| `nativePlanZipReuse(path, manifest)` | 清单数组返回复用计划，`null` 返回文件的 SHA-256 小写十六进制串 |
+| `nativeFilterCookiesForUrl(input, url, now)` | JSON 数组返回匹配的 Cookie 数组。以 `Set-Cookie:` 开头的单条响应头返回解析出的 Cookie 对象，包括删除指令 |
 
 在 Windows 点加载环境脚本后，执行 `cargo build --release --locked` 生成宿主机 `target/release/pocket_core.dll`。Android 工程的 JVM 测试可通过 `-Dpocketchat.rust.lib` 指定此库。订阅解析结果仅用于预览，节点是否可用仍需交给 Mihomo 验证。
+
+```powershell
+javac -d target/jni-smoke tests/PocketRustCore.java
+java -cp target/jni-smoke local.pocketchat.PocketRustCore (Resolve-Path target/release/pocket_core.dll).Path
+```
 
 ## Kotlin UniFFI 接入（可选）
 
@@ -104,6 +116,24 @@ func makeBrowser(store: WKWebsiteDataStore, seed: UInt64, hosts: [String]) async
 ```
 
 ## 数据契约
+
+### 记忆库与凭据
+
+`memory_upsert_item` 和 `memory_delete_item` 在同一事务中维护记录和 FTS5 索引。请使用应用私有目录，普通 SQLite 文件及 WAL 未加密，不要写入口令。测试路径 `:memory:` 在当前进程共享，使用 SQLite 内存日志。每条记录的 `id` 在库内唯一，`env_id` 标识环境，`kind` 支持 `bookmark/history/tab/note/env`。标题、URL、正文、标签均为字符串，`updated_at` 使用 Unix 秒，`pinned` 为布尔值。
+
+`memory_search` 按环境和类型过滤，省略过滤条件会跨环境或跨类型查询。多词使用 AND，连续中日韩文本按重叠双字词组匹配，单字也可搜索。查询最多 4096 字节、64 个词组。结果按 BM25、置顶和新近程度排序，空查询按置顶、时间、ID 排序。`memory_stats` 的 `by_kind` 包含零计数，`db_bytes` 为整库逻辑页大小，不含 WAL 和共享内存文件。自动填充前调用 `vault_origin_matches`，仅在 HTTP(S) 协议、规范化主机及有效端口均匹配时允许填充。
+
+### 路由与诊断
+
+`classify_node_region` 优先识别节点名称，再检查主机。`rank_proxy_candidates` 接收 JSON 数组，每项至少提供 `id`、`name`、`host` 之一。可附加 `region`、`protocol`、`verified`、`reachable`、`ewma_ms`、`rtt_ms`、`failure_streak`、`congested`、`cooldown_ms`。冷却时间为同一时刻采样的剩余毫秒数。分数相同时保留原顺序，结果含原下标和原因码。
+
+`evaluate_dns_leak_risk` 根据调用方提供的解析器、代理、DoH 状态与观测地区给出风险提示，不主动发起探测。输出诊断文本前用 `sanitize_diagnostic_text` 屏蔽凭据、订阅路径、Cookie 和非回环 IP。不要直接记录原始节点或请求。
+
+### 传输与 Cookie
+
+`plan_download_ranges` 接收已完成的闭区间数组，元素为 `[start,end]` 或同名字段对象，最多返回一百万个分块。JNI 返回数对数组。ZIP 清单为对象数组，字段为 `name`、`crc32`（无符号整数）、`compressed_size`、`uncompressed_size`、`compression_method`。标准单卷 ZIP/APK 按压缩数据字节统计，五项相同且压缩后至少 256 KiB 的未加密文件才可复用。不支持 ZIP64 或分卷。元数据仅用于估算，下载后应通过 `sha256_file_hex` 与可信目标摘要比对。
+
+`parse_set_cookie_header` 接收单条响应头和请求 URL。Cookie 沿用下方 Netscape JSON 字段，另支持 `same_site`。过期时间为 Unix 秒，0 表示会话，-1 表示删除。`filter_cookies_for_url` 按域、路径、HTTPS、有效期筛选并按路径长度降序排列。浏览器仍需根据导航上下文执行 SameSite 和脚本访问限制。无分区键时拒绝 Partitioned。`merge_cookie_sets` 按名称、域、路径去重，后项优先，按系统时间清除过期项并从末尾保留指定数量。
 
 ### 订阅与节点
 

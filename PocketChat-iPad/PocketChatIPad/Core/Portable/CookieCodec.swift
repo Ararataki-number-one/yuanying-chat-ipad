@@ -34,6 +34,8 @@ struct CookieRecord: Codable, Equatable, Sendable {
     var hostOnly: Bool { !domain.hasPrefix(".") }
     var host: String { hostOnly ? domain : String(domain.dropFirst()) }
     var identity: [String] { [host, path, name] }
+    /// Wire convention. A nil date means session, epoch zero means delete.
+    var expires: Int64 { expirationDate.map { $0 < 1 ? -1 : Int64($0) } ?? 0 }
 
     init(domain: String, path: String, name: String, value: String, secure: Bool, httpOnly: Bool,
          expirationDate: Double?, sameSite: String? = nil) throws {
@@ -58,18 +60,29 @@ struct CookieRecord: Codable, Equatable, Sendable {
 
     private func validate() throws {
         let labels = host.split(separator: ".", omittingEmptySubsequences: false)
-        guard host.utf8.count <= 253, hostOnly || labels.count > 1,
-              labels.allSatisfy({ part in
-                  (1...63).contains(part.utf8.count) && !part.hasPrefix("-") && !part.hasSuffix("-")
-                    && part.utf8.allSatisfy { (97...122).contains($0) || (48...57).contains($0) || $0 == 45 }
-              }),
+        let ipv6 = hostOnly && host.hasPrefix("[") && host.hasSuffix("]") && !host.contains("%")
+            && URL(string: "https://" + host)?.host == host
+        let validLabels = labels.allSatisfy { part in
+            (1...63).contains(part.utf8.count) && !part.hasPrefix("-") && !part.hasSuffix("-")
+                && part.utf8.allSatisfy { (97...122).contains($0) || (48...57).contains($0) || $0 == 45 }
+        }
+        let quoted = value.utf8.count >= 2 && value.hasPrefix("\"") && value.hasSuffix("\"")
+        let octets = quoted ? value.dropFirst().dropLast() : value[...]
+        guard host.utf8.count <= 253, ipv6 || validLabels,
+              hostOnly || (labels.count > 1 && labels.last?.allSatisfy(\.isNumber) == false),
               !name.isEmpty, name.utf8.count + value.utf8.count <= 4096,
               name.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || "!#$%&'*+-.^_`|~".contains($0)) }),
-              !value.contains(";"), path.hasPrefix("/"), !path.contains(";"), path.utf8.count <= 4096,
-              [path, value].allSatisfy({ $0.rangeOfCharacter(from: .controlCharacters) == nil }),
+              octets.utf8.allSatisfy({ (0x21...0x7e).contains($0) && ![34, 44, 59, 92].contains($0) }),
+              path.hasPrefix("/"), path.utf8.count <= 4096,
+              path.utf8.allSatisfy({ (0x20...0x7e).contains($0) && $0 != 59 }),
               expirationDate.map({ $0.isFinite && (0...253402300799).contains($0) }) ?? true else {
             throw CookieIssue.format
         }
+        #if canImport(PocketCoreFFI)
+        // The Rust cookie engine checks the public suffix list before import.
+        #else
+        if !hostOnly && CookieSuffixes.isPublic(host) { throw CookieIssue.format }
+        #endif
         let lower = name.lowercased()
         if lower.hasPrefix("__host-") && (!hostOnly || path != "/" || !secure) { throw CookieIssue.unsupported }
         if lower.hasPrefix("__secure-") && !secure { throw CookieIssue.unsupported }
@@ -79,7 +92,7 @@ struct CookieRecord: Codable, Equatable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case domain, hostOnly, path, name, value, secure, httpOnly, sameSite
+        case domain, hostOnly, includeSubdomains, path, name, value, secure, httpOnly, sameSite
         case expirationDate, expires, session, partitionKey, partitioned
     }
 
@@ -88,18 +101,25 @@ struct CookieRecord: Codable, Equatable, Sendable {
         if c.contains(.partitionKey), try !c.decodeNil(forKey: .partitionKey) { throw CookieIssue.unsupported }
         if try c.decodeIfPresent(Bool.self, forKey: .partitioned) == true { throw CookieIssue.unsupported }
         var domain = try c.decode(String.self, forKey: .domain)
-        if let hostOnly = try c.decodeIfPresent(Bool.self, forKey: .hostOnly) {
-            if hostOnly && domain.hasPrefix(".") { domain.removeFirst() }
-            if !hostOnly && !domain.hasPrefix(".") { domain = "." + domain }
-        }
-        let expires = try c.decodeIfPresent(Double.self, forKey: .expirationDate)
-            ?? c.decodeIfPresent(Double.self, forKey: .expires)
+        let hostOnly = try c.decodeIfPresent(Bool.self, forKey: .hostOnly)
+        let include = try c.decodeIfPresent(Bool.self, forKey: .includeSubdomains)
+        let subdomains = include ?? hostOnly.map { !$0 } ?? domain.hasPrefix(".")
+        guard hostOnly != subdomains, subdomains || !domain.hasPrefix(".") else { throw CookieIssue.format }
+        if subdomains && !domain.hasPrefix(".") { domain = "." + domain }
+        let archiveDate = try c.decodeIfPresent(Double.self, forKey: .expirationDate)
+        let engineDate = try c.decodeIfPresent(Double.self, forKey: .expires)
         let session = try c.decodeIfPresent(Bool.self, forKey: .session) == true
+        // A negative engine expiry is a deletion. Browser extension archives may
+        // instead use expirationDate = -1 to represent a session.
+        let expiry: Double?
+        if let engineDate, engineDate < 0 { expiry = 0 }
+        else if session || archiveDate == -1 || (archiveDate ?? engineDate) == 0 { expiry = nil }
+        else { expiry = archiveDate ?? engineDate }
         try self.init(domain: domain, path: c.decodeIfPresent(String.self, forKey: .path) ?? "/",
                       name: c.decode(String.self, forKey: .name), value: c.decode(String.self, forKey: .value),
                       secure: c.decodeIfPresent(Bool.self, forKey: .secure) ?? false,
                       httpOnly: c.decodeIfPresent(Bool.self, forKey: .httpOnly) ?? false,
-                      expirationDate: session || expires == -1 || expires == 0 ? nil : expires,
+                      expirationDate: expiry,
                       sameSite: c.decodeIfPresent(String.self, forKey: .sameSite))
     }
 
@@ -127,7 +147,9 @@ enum CookieCodec {
         if text.first == "\u{feff}" { text.removeFirst() }
         var records: [CookieRecord] = []
         if text.first(where: { !$0.isWhitespace }) == "[" {
-            do { records = try JSONDecoder().decode([CookieRecord].self, from: Data(text.utf8)) }
+            let decoder = JSONDecoder()
+            decoder.keyDecodingStrategy = .convertFromSnakeCase
+            do { records = try decoder.decode([CookieRecord].self, from: Data(text.utf8)) }
             catch let issue as CookieIssue { throw issue }
             catch { throw CookieIssue.format }
         } else {
@@ -143,6 +165,7 @@ enum CookieCodec {
                       ["TRUE", "FALSE"].contains(fields[1]), ["TRUE", "FALSE"].contains(fields[3]) else {
                     throw CookieIssue.format
                 }
+                guard fields[1] == "TRUE" || !fields[0].hasPrefix(".") else { throw CookieIssue.format }
                 let host = fields[0].hasPrefix(".") ? String(fields[0].dropFirst()) : fields[0]
                 let domain = fields[1] == "TRUE" ? "." + host : host
                 records.append(try CookieRecord(domain: domain, path: fields[2], name: fields[5], value: fields[6],
@@ -161,6 +184,7 @@ enum CookieCodec {
 
     static func encode(_ records: [CookieRecord], as format: CookieFormat) throws -> Data {
         guard !records.isEmpty else { throw CookieIssue.empty }
+        guard records.allSatisfy({ $0.expires >= 0 }) else { throw CookieIssue.format }
         if format == .json {
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.sortedKeys, .prettyPrinted]

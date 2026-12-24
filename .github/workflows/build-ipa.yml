@@ -35,7 +35,7 @@ concurrency:
 jobs:
   build-ipa:
     runs-on: ${{ github.event.inputs.runner || 'macos-26-intel' }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       PUBLISH_RELEASE: ${{ github.event.inputs.publish_release || 'true' }}
     steps:
@@ -72,6 +72,18 @@ jobs:
           rustc --version
           cargo --version
 
+      - name: Test Swift Fallback without the XCFramework
+        working-directory: PocketChat-iPad
+        run: |
+          set -euo pipefail
+          xcrun swift test --scratch-path .build/swift-only -Xswiftc -warnings-as-errors -Xswiftc -DPOCKET_EXPECT_SWIFT
+          xcodebuild -project PocketChatIPad.xcodeproj -scheme PocketChatIPad \
+            -configuration Debug -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$PWD/DerivedData/SwiftOnly" \
+            "SWIFT_ACTIVE_COMPILATION_CONDITIONS=\$(inherited) POCKET_EXPECT_SWIFT" \
+            SWIFT_TREAT_WARNINGS_AS_ERRORS=YES CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO build-for-testing
+
       - name: Restore Cargo cache
         id: cargo-cache
         uses: actions/cache/restore@v4
@@ -81,9 +93,9 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             pocket-core/target
-          key: ${{ runner.os }}-x64-cargo-${{ hashFiles('pocket-core/Cargo.lock') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-cargo-${{ hashFiles('pocket-core/Cargo.lock') }}
           restore-keys: |
-            ${{ runner.os }}-x64-cargo-
+            ${{ runner.os }}-${{ runner.arch }}-cargo-
 
       - name: Run Rust unit tests (pocket-core)
         working-directory: pocket-core
@@ -91,8 +103,13 @@ jobs:
 
       - name: Build Rust PocketCore.xcframework and sync into PocketChat-iPad
         run: |
+          set -euo pipefail
           POCKET_CORE_DIR="$PWD/pocket-core" \
             bash PocketChat-iPad/scripts/build-rust-xcframework.sh
+          for file in PocketCore.swift PocketCoreFFI.h PocketCoreFFI.modulemap; do
+            cmp "pocket-core/bindings/swift/$file" "PocketChat-iPad/RustCore/$file"
+          done
+          git diff --exit-code -- pocket-core/Cargo.lock pocket-core/bindings/swift PocketChat-iPad/RustCore
 
       - name: Save Cargo cache
         if: steps.cargo-cache.outputs.cache-hit != 'true'
@@ -103,11 +120,11 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             pocket-core/target
-          key: ${{ runner.os }}-x64-cargo-${{ hashFiles('pocket-core/Cargo.lock') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-cargo-${{ hashFiles('pocket-core/Cargo.lock') }}
 
-      - name: Run Swift Package core unit tests
+      - name: Test Rust Core through the macOS XCFramework slice
         working-directory: PocketChat-iPad
-        run: xcrun swift test -Xswiftc -DPOCKET_EXPECT_SWIFT
+        run: xcrun swift test --scratch-path .build/rust -Xswiftc -warnings-as-errors -Xswiftc -DPOCKET_EXPECT_RUST
 
       - name: Build iOS arm64 Release app (Rust Core enabled)
         working-directory: PocketChat-iPad
@@ -121,6 +138,7 @@ jobs:
             -derivedDataPath "$PWD/DerivedData/ReleaseIPA" \
             "MARKETING_VERSION=$VERSION" "CURRENT_PROJECT_VERSION=$BUILD_VERSION" \
             "SWIFT_ACTIVE_COMPILATION_CONDITIONS=\$(inherited) POCKET_EXPECT_RUST" \
+            SWIFT_TREAT_WARNINGS_AS_ERRORS=YES \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
@@ -153,12 +171,12 @@ jobs:
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")" = "$BUILD_VERSION"
           echo "MIN_OS_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")" >> "$GITHUB_ENV"
 
-          echo ">>> Verifying Rust UniFFI core is linked"
-          if ! LC_ALL=C grep -aFq "Rust Core (UniFFI)" "$BIN"; then
-            echo "ERROR: Rust Core (UniFFI) marker missing from binary!" >&2
+          # Probe the actual Rust SQL, independent of localized/dynamic UI labels and stripped symbols.
+          if ! LC_ALL=C grep -aFq 'CREATE VIRTUAL TABLE IF NOT EXISTS memory_fts USING fts5' "$BIN"; then
+            echo "ERROR: Rust memory store missing from binary!" >&2
             exit 1
           fi
-          echo "Rust Core (UniFFI) confirmed in arm64 binary"
+          echo "Rust Core (UniFFI) FTS5 memory store confirmed in arm64 binary"
 
           echo ">>> Applying clean ad-hoc signature (TrollStore / SideStore / AltStore / Sideloadly compatible)"
           rm -rf "$APP/_CodeSignature" "$APP/embedded.mobileprovision"
@@ -198,8 +216,8 @@ jobs:
           TITLE="PocketChat iPad ${VERSION} · 原生 SwiftUI + Rust 共享内核"
           NOTES_FILE="$PWD/dist/release-notes.md"
           cat > "$PWD/dist/update-notes.txt" <<'EOF'
-          在「外观与设置」中检查更新、查看版本说明，或一键添加 SideStore 源。
-          发现新版本后，可用 SideStore 更新，也可下载 IPA 交给其他签名工具安装。
+          在总览和工作台用中英文搜索环境、书签、历史与笔记，支持按类别筛选。
+          升级至 Rust Core 0.2.0，新增节点地区标签和诊断脱敏，并加强凭据同源校验与 Cookie 校验。
           EOF
           sed 's/^          //' > "$NOTES_FILE" <<EOF
           ## 元婴期院士 · PocketChat iPad ${VERSION}（ARM64 \`.ipa\`）

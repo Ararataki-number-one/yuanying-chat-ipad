@@ -195,7 +195,7 @@ struct Cookie {
     http_only: bool,
 }
 
-fn valid_domain(domain: &str, subdomains: bool) -> bool {
+pub(crate) fn valid_domain(domain: &str, subdomains: bool) -> bool {
     if domain.starts_with('.') && !subdomains {
         return false;
     }
@@ -224,14 +224,6 @@ fn valid_domain(domain: &str, subdomains: bool) -> bool {
 
 impl Cookie {
     fn validate(&self) -> Result<(), VaultError> {
-        // RFC 6265 token and cookie-octet. Keep optional surrounding quotes intact.
-        let value = self
-            .value
-            .strip_prefix('"')
-            .and_then(|s| s.strip_suffix('"'))
-            .unwrap_or(&self.value);
-        let token = |c: u8| c.is_ascii_alphanumeric() || b"!#$%&'*+-.^_\x60|~".contains(&c);
-        let octet = |c| matches!(c, 0x21 | 0x23..=0x2b | 0x2d..=0x3a | 0x3c..=0x5b | 0x5d..=0x7e);
         if !valid_domain(&self.domain, self.include_subdomains)
             || !self.path.starts_with('/')
             || !self
@@ -239,9 +231,7 @@ impl Cookie {
                 .bytes()
                 .all(|c| (0x20..=0x7e).contains(&c) && c != b';')
             || self.expires > 253_402_300_799
-            || self.name.is_empty()
-            || !self.name.bytes().all(token)
-            || !value.bytes().all(octet)
+            || !crate::cookie_engine::valid_pair(&self.name, &self.value)
             || (self.name.starts_with("__Secure-") && !self.secure)
             || (self.name.starts_with("__Host-")
                 && (!self.secure || self.include_subdomains || self.path != "/"))
@@ -340,9 +330,83 @@ pub fn cookies_netscape_to_json(netscape: String) -> Result<String, VaultError> 
     Ok(output)
 }
 
+/// Compare only network origins. Never treat two invalid or opaque URLs as equal.
+#[uniffi::export]
+pub fn vault_origin_matches(saved_origin: String, current_url: String) -> bool {
+    fn origin(input: &str) -> Option<url::Origin> {
+        let (scheme, rest) = input.split_once("://")?;
+        if !scheme.eq_ignore_ascii_case("http") && !scheme.eq_ignore_ascii_case("https") {
+            return None;
+        }
+        if rest.starts_with('/')
+            || input.contains('\\')
+            || input.chars().any(|c| c.is_control() || c.is_whitespace())
+        {
+            return None;
+        }
+        let url = url::Url::parse(input).ok()?;
+        if !matches!(url.scheme(), "https" | "http")
+            || url.host().is_none()
+            || !url.username().is_empty()
+            || url.password().is_some()
+        {
+            return None;
+        }
+        Some(url.origin())
+    }
+    origin(&saved_origin)
+        .zip(origin(&current_url))
+        .is_some_and(|(a, b)| a == b)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn origins_normalize_case_and_default_ports() {
+        assert!(vault_origin_matches(
+            "HTTPS://Sub.EXAMPLE.com:443".into(),
+            "https://sub.example.com/login?next=home".into()
+        ));
+        assert!(vault_origin_matches(
+            "http://[::1]".into(),
+            "http://[::1]:80/".into()
+        ));
+    }
+
+    #[test]
+    fn autofill_rejects_mismatched_schemes_ports_and_hosts() {
+        for url in [
+            "http://sub.example.com",
+            "https://sub.example.com:8443",
+            "https://child.sub.example.com",
+            "https://sub.example.com.example.org",
+            "https://example.org@sub.example.com",
+            "https://sub.example.com@example.org",
+        ] {
+            assert!(!vault_origin_matches(
+                "https://sub.example.com".into(),
+                url.into()
+            ));
+        }
+    }
+
+    #[test]
+    fn malformed_and_opaque_origins_never_match() {
+        for url in [
+            "",
+            "null",
+            "file:///demo",
+            "https:example.com",
+            "https:///example.com",
+            "data:text/plain,demo",
+            "https://sub.exa\nmple.com",
+            "https://example.com\\demo",
+        ] {
+            assert!(!vault_origin_matches(url.into(), url.into()));
+        }
+    }
 
     #[test]
     fn pcenv_v2_round_trip_randomness_and_authentication() {

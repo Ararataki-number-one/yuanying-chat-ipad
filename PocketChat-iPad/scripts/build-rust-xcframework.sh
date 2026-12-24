@@ -50,7 +50,25 @@ work="$(mktemp -d "$root/.build/pocket-sync.XXXXXXXX")"
 mkdir "$work/new" "$work/previous"
 publish=("$variant")
 if [[ $mode == build ]]; then
-    cp -R "$binary" "$work/new/$bundle"
+    # A device/simulator-only XCFramework cannot link a native macOS swift test.
+    # Reuse the debug Cargo dependencies built by cargo test for the host slice.
+    target_dir="${CARGO_TARGET_DIR:-$core/target}"
+    if [[ "$target_dir" != /* ]]; then target_dir="$core/$target_dir"; fi
+    (cd "$core" && MACOSX_DEPLOYMENT_TARGET=13.0 cargo rustc --locked -p pocket-core \
+        --lib --crate-type staticlib --target-dir "$target_dir")
+    host="$target_dir/debug/libpocket_core.a"
+    xcrun lipo "$host" -verify_arch "$(uname -m)"
+    xcrun nm -gU "$host" | grep -E '[[:space:]]_sqlite3_open_v2$' >/dev/null
+    device="$binary/ios-arm64"
+    sim="$binary/ios-arm64_x86_64-simulator"
+    xcodebuild -create-xcframework \
+        -library "$device/libpocket_core.a" -headers "$device/Headers" \
+        -library "$sim/libpocket_core.a" -headers "$sim/Headers" \
+        -library "$host" -headers "$device/Headers" \
+        -output "$work/new/$bundle"
+    binary="$work/new/$bundle"
+    plutil -lint "$binary/Info.plist"
+    test -s "$binary/macos-$(uname -m)/libpocket_core.a"
     for file in "${files[@]}"; do cp "$bindings/$file" "$work/new/"; done
     publish=("${files[@]}" "$bundle" "$variant")
 elif [[ $mode == --swift-only ]]; then
@@ -61,7 +79,7 @@ if [[ $mode != --swift-only ]]; then
     # SwiftPM caches evaluated manifests by content. Give the local Rust build a
     # distinct cache key without modifying tracked files or clearing global caches.
     cp "$dest/Package.swift" "$work/new/$variant"
-    digest="$(shasum -a 256 "$bindings/PocketCore.swift" "$binary"/ios-*/libpocket_core.a |
+    digest="$(shasum -a 256 "$bindings/PocketCore.swift" "$binary"/*/libpocket_core.a |
         awk '{print $1}' | shasum -a 256 | awk '{print $1}')"
     printf '\n// Local PocketCore build %s\n' "$digest" >> "$work/new/$variant"
 fi

@@ -21,7 +21,7 @@ private enum NetworkAction {
     var title: String {
         switch self {
         case .route: return "切换当前环境的网络？"
-        case .fetch(let url): return "导入「\(RustCoreBridge.subscriptionName(for: url).prefix(48))」并替换节点库？"
+        case .fetch: return "导入此订阅并替换节点库？"
         case .clear: return "清空此环境的节点库？"
         }
     }
@@ -62,6 +62,7 @@ private struct NetworkEditor: View {
         guard !filter.isEmpty else { return nodes }
         return nodes.filter {
             $0.name.localizedCaseInsensitiveContains(filter) || $0.protocolName.localizedCaseInsensitiveContains(filter)
+                || $0.regionLabel.localizedCaseInsensitiveContains(filter)
         }
     }
 
@@ -96,23 +97,22 @@ private struct NetworkEditor: View {
             Button("确认", role: .destructive) { perform(action) }
             Button("取消", role: .cancel) {}
         } message: { action in
-            Text(action.message)
+            Text(RustCoreBridge.sanitizeDiagnosticText(raw: action.message))
         }
     }
 
     private var connection: some View {
         Bento {
             Label("当前线路", systemImage: "point.3.connected.trianglepath.dotted").font(.headline)
-            Text(workspace.current.route.summary).font(.subheadline.monospacedDigit())
+            Text(workspace.current.route.diagnosticSummary).font(.subheadline.monospacedDigit())
                 .foregroundStyle(palette.sub)
             Divider()
             if let result = workspace.reading {
-                Text(result.ip).font(.title3.weight(.semibold).monospacedDigit())
-                    .textSelection(.enabled)
-                Text("\(result.region) · \(result.milliseconds) ms")
+                Text(result.diagnosticSummary)
                     .font(.subheadline.monospacedDigit()).foregroundStyle(palette.accent)
+                dnsDiagnostics(result)
             } else if let error = workspace.session.failure {
-                Text(error).font(.subheadline).foregroundStyle(palette.bad)
+                Text(RustCoreBridge.sanitizeDiagnosticText(raw: error)).font(.subheadline).foregroundStyle(palette.bad)
             }
             Button {
                 workspace.measure()
@@ -120,9 +120,24 @@ private struct NetworkEditor: View {
                 Label(workspace.measuring ? "正在检测…" : "检测出口与延迟", systemImage: "gauge.with.needle")
             }
             .buttonStyle(.bordered).disabled(workspace.measuring)
-            Text("通过当前线路访问 Cloudflare，测量完整 HTTPS 请求耗时。地区根据出口 IP 推算。")
+            Text("通过当前线路访问 Cloudflare，测量完整 HTTPS 请求耗时。仅显示出口地区，不保留出口 IP。")
                 .font(.caption).foregroundStyle(palette.sub)
         }
+    }
+
+    @ViewBuilder private func dnsDiagnostics(_ result: ExitReading) -> some View {
+        // Cloudflare trace does not report DNS transport or resolver location. Keep
+        // both unknown and do not infer DNS protection from a successful HTTPS probe.
+        let route = workspace.current.route
+        let risk = RustCoreBridge.evaluateDnsLeakRisk(dnsServers: [], proxyActive: !route.isSystem,
+                                                       dohEnabled: false, observedExitCountry: result.countryCode)
+        let message = RustCoreBridge.sanitizeDiagnosticText(raw: risk.explanation)
+        Text(message).font(.caption).foregroundStyle(palette.sub)
+        let report = [route.diagnosticSummary, result.diagnosticSummary, message].joined(separator: "\n")
+        ShareLink(item: RustCoreBridge.sanitizeDiagnosticText(raw: report)) {
+            Label("分享脱敏诊断", systemImage: "square.and.arrow.up")
+        }
+        .font(.subheadline)
     }
 
     private var systemSettings: some View {
@@ -151,7 +166,7 @@ private struct NetworkEditor: View {
                 .font(.caption).foregroundStyle(palette.sub)
             Button("应用到当前环境") {
                 do { pending = .route(try ProxyRoute.endpoint(kind, host, port), user, secret) }
-                catch { workspace.notice = error.localizedDescription }
+                catch { workspace.notice = RustCoreBridge.sanitizeDiagnosticText(raw: error.localizedDescription) }
             }
             .buttonStyle(.borderedProminent)
             Divider()
@@ -191,7 +206,7 @@ private struct NetworkEditor: View {
             } else {
                 Button("导入订阅") {
                     do { pending = .fetch(try SubscriptionLink.clean(link)) }
-                    catch { workspace.notice = error.localizedDescription }
+                    catch { workspace.notice = RustCoreBridge.sanitizeDiagnosticText(raw: error.localizedDescription) }
                 }.buttonStyle(.borderedProminent).disabled(link.isEmpty)
             }
             #if canImport(PocketCoreFFI)
@@ -211,7 +226,9 @@ private struct NetworkEditor: View {
             gateway
         }
         if !nodes.isEmpty {
-            TextField("搜索 \(nodes.count) 个节点", text: $filter)
+            TextField("按名称、协议或地区搜索 \(nodes.count) 个节点", text: $filter)
+            Text("地区根据节点名称和主机名推测，以实际检测的出口为准。")
+                .font(.caption).foregroundStyle(palette.sub)
             ForEach(visibleNodes) { node in
                 nodeRow(node)
             }
@@ -223,13 +240,19 @@ private struct NetworkEditor: View {
 
     private func nodeRow(_ node: ProxyNode) -> some View {
         Bento {
-            Text(node.name).font(.headline).lineLimit(2)
+            HStack {
+                Text(RustCoreBridge.sanitizeDiagnosticText(raw: node.name)).font(.headline).lineLimit(2)
+                Spacer()
+                StatusPill(node.regionLabel, node.regionLabel == "未知" ? palette.sub : palette.accent)
+            }
             if let route = node.endpoint {
-                Text(route.summary).font(.caption.monospacedDigit()).foregroundStyle(palette.sub)
+                Text(RustCoreBridge.sanitizeDiagnosticText(raw: route.summary))
+                    .font(.caption.monospacedDigit()).foregroundStyle(palette.sub)
                 Button("挂载此节点") { pending = .route(route, node.username, node.password) }
                     .buttonStyle(.bordered)
             } else {
-                Text("\(node.protocolName) · 需网关转发").font(.caption.weight(.medium))
+                Text(RustCoreBridge.sanitizeDiagnosticText(raw: "\(node.protocolName) · 需网关转发"))
+                    .font(.caption.weight(.medium))
                     .foregroundStyle(palette.sub)
                 gatewayActions
             }
@@ -285,7 +308,7 @@ private struct NetworkEditor: View {
                 libraryError = false
                 nodes.removeAll()
             }
-        } catch { workspace.notice = error.localizedDescription }
+        } catch { workspace.notice = RustCoreBridge.sanitizeDiagnosticText(raw: error.localizedDescription) }
     }
 
     private func replaceLibrary(from url: URL) async {
@@ -298,7 +321,7 @@ private struct NetworkEditor: View {
             nodes = result
         } catch {
             guard !Task.isCancelled, workspace.current.id == environmentID, importing == url else { return }
-            workspace.notice = error.localizedDescription
+            workspace.notice = RustCoreBridge.sanitizeDiagnosticText(raw: error.localizedDescription)
         }
         importing = nil
     }

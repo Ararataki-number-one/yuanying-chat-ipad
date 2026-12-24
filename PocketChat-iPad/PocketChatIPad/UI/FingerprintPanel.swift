@@ -65,7 +65,7 @@ struct FingerprintPanel: View {
                     let value = try draft.resolved()
                     try workspace.setFingerprint(value)
                     draft = FingerprintDraft(value)
-                } catch { workspace.notice = error.localizedDescription }
+                } catch { workspace.notice = RustCoreBridge.sanitizeDiagnosticText(raw: error.localizedDescription) }
             }
             Button("取消", role: .cancel) {}
         }
@@ -90,7 +90,7 @@ struct FingerprintPanel: View {
                 }
                 .buttonStyle(.borderedProminent).disabled(workspace.inspecting)
                 if let failure = workspace.session.inspectionError {
-                    Text(failure).font(.footnote).foregroundStyle(p.bad)
+                    Text(RustCoreBridge.sanitizeDiagnosticText(raw: failure)).font(.footnote).foregroundStyle(p.bad)
                 }
                 if !workspace.probes.isEmpty {
                     let passed = workspace.probes.filter(\.passed).count

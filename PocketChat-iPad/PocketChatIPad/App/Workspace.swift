@@ -156,6 +156,7 @@ final class Workspace {
     var cookieUpdates: Set<UUID> = []
     let downloads = DownloadShelf()
     let updates = UpdateCoordinator()
+    let memory = WorkspaceMemory()
 
     func checkForUpdates() async { await updates.check() }
 
@@ -168,12 +169,13 @@ final class Workspace {
                 let saved = try JSONDecoder().decode([BrowserProfile].self, from: Data(contentsOf: file))
                 guard !saved.isEmpty, Set(saved.map(\.id)).count == saved.count else { throw WorkspaceIssue.invalidData }
                 profiles = saved.sorted { $0.lastUsed > $1.lastUsed }
+                memory.synchronize(profiles)
             } else {
                 try persist([BrowserProfile(name: "个人空间")])
             }
             sessions[current.id] = BrowserSession(id: current.id)
         } catch {
-            loadFailure = error.localizedDescription
+            loadFailure = RustCoreBridge.sanitizeDiagnosticText(raw: error.localizedDescription)
         }
     }
 
@@ -181,6 +183,7 @@ final class Workspace {
         try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
         try JSONEncoder().encode(updated).write(to: file, options: [.atomic, .completeFileProtection])
         profiles = updated
+        memory.synchronize(updated)
     }
 
     func session(for id: UUID) -> BrowserSession {
@@ -202,7 +205,7 @@ final class Workspace {
         _ = session
         var updated = profiles
         updated[i].lastUsed = Date()
-        do { try persist(updated) } catch { notice = error.localizedDescription }
+        do { try persist(updated) } catch { notice = RustCoreBridge.sanitizeDiagnosticText(raw: error.localizedDescription) }
         if launch { show(.browser) }
     }
 
@@ -245,7 +248,7 @@ final class Workspace {
                 if !$0.exceptions.insert(host).inserted { $0.exceptions.remove(host) }
             }
             for tab in session.tabs { tab.replaceRules(current.exceptions) }
-        } catch { notice = error.localizedDescription }
+        } catch { notice = RustCoreBridge.sanitizeDiagnosticText(raw: error.localizedDescription) }
     }
 
     func open(_ request: URLRequest? = nil) {
@@ -262,10 +265,17 @@ final class Workspace {
             tab.onNavigation = { [weak owner, weak tab] in
                 if let owner, owner.active === tab { owner.clearProbes() }
             }
+            let environment = profile.id
+            tab.onVisit = { [weak self] url, title in
+                guard let self, self.memory.recordHistory, !self.busy.contains(environment),
+                      let visit = MemoryEntry.page(url, title: title, environment: environment, bookmark: false)
+                else { return }
+                self.memory.save(visit)
+            }
             owner.tabs.append(tab)
             owner.select(tab)
             tab.prepare(profile.exceptions, request: request)
-        } catch { notice = error.localizedDescription }
+        } catch { notice = RustCoreBridge.sanitizeDiagnosticText(raw: error.localizedDescription) }
     }
 
     func reset(delete: Bool) {
@@ -275,7 +285,7 @@ final class Workspace {
             notice = WorkspaceIssue.inUse.localizedDescription
             return
         }
-        guard !delete || profiles.count > 1 else { return }
+        guard !delete || profiles.count > busy.count + 1 else { return }
         busy.insert(id)
         let owner = session
         owner.stop()
@@ -283,6 +293,10 @@ final class Workspace {
             defer { busy.remove(id) }
             await owner.store.removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast)
             do {
+                guard await memory.clear(id, historyOnly: !delete).value else {
+                    notice = "未能清理本地记忆，请解锁设备后重试。"
+                    return
+                }
                 if delete {
                     try KeyVault.eraseVault(for: id)
                     try NetworkBridge.eraseSecrets(for: profile.route, environment: id)
@@ -294,8 +308,8 @@ final class Workspace {
                     sessions[id] = nil
                     _ = session
                 }
-                notice = delete ? "环境及本地记录已删除。" : "已清空网页数据，保留配置、密码本及下载。"
-            } catch { notice = "未完成全部清理，请重试。\(error.localizedDescription)" }
+                notice = delete ? "环境及本地记录已删除。" : "已清空网页数据和历史，保留书签、笔记、配置、密码本及下载。"
+            } catch { notice = "未完成全部清理，请重试。" }
         }
     }
 
@@ -315,7 +329,7 @@ final class Workspace {
                 owner.reading = result
                 owner.measuredAt = Date()
             } catch {
-                if token == owner.generation { owner.failure = error.localizedDescription }
+                if token == owner.generation { owner.failure = RustCoreBridge.sanitizeDiagnosticText(raw: error.localizedDescription) }
             }
         }
     }
@@ -344,8 +358,69 @@ final class Workspace {
                 let report = try await FingerprintEngine.inspect(tab.webView, profile: profile)
                 if owner.probePage == token { owner.probes = report }
             } catch {
-                if owner.probePage == token { owner.inspectionError = tab.error ?? error.localizedDescription }
+                if owner.probePage == token {
+                    owner.inspectionError = RustCoreBridge.sanitizeDiagnosticText(raw: tab.error ?? error.localizedDescription)
+                }
             }
         }
+    }
+}
+
+/// Keep navigation, edits and deletion in submission order, including rapid environment switches.
+@MainActor @Observable
+final class WorkspaceMemory {
+    private let library = MemoryLibrary(directory: .applicationSupportDirectory)
+    var recordHistory = !UserDefaults.standard.bool(forKey: "memory.disableHistory") {
+        didSet { UserDefaults.standard.set(!recordHistory, forKey: "memory.disableHistory") }
+    }
+    private(set) var revision = 0
+    private(set) var failed = false
+    @ObservationIgnored private var pending: Task<Bool, Never>?
+
+    private func enqueue(_ change: @escaping @Sendable (MemoryLibrary) async throws -> Void) -> Task<Bool, Never> {
+        let previous = pending
+        let task = Task {
+            _ = await previous?.value
+            defer { revision += 1 }
+            do {
+                try await change(library)
+                failed = false
+                return true
+            } catch {
+                failed = true
+                return false
+            }
+        }
+        pending = task
+        return task
+    }
+
+    func synchronize(_ profiles: [BrowserProfile]) {
+        let environments = profiles.map { profile in
+            let id = profile.id.uuidString
+            return MemoryEntry(id: "env:" + id, envId: id, kind: "env", title: profile.name,
+                               tags: profile.region + " " + profile.fingerprint.os.rawValue,
+                               updatedAt: Int64(profile.lastUsed.timeIntervalSince1970))
+        }
+        _ = enqueue { try await $0.synchronize(environments) }
+    }
+
+    @discardableResult
+    func save(_ entry: MemoryEntry) -> Task<Bool, Never> {
+        enqueue { try await $0.save(entry) }
+    }
+
+    func remove(_ entry: MemoryEntry) {
+        _ = enqueue { try await $0.remove(id: entry.id) }
+    }
+
+    func clear(_ id: UUID, historyOnly: Bool) -> Task<Bool, Never> {
+        enqueue { try await $0.clear(environment: id.uuidString, historyOnly: historyOnly) }
+    }
+
+    func search(query: String, kind: String?, limit: UInt32) async throws -> [MemoryEntry] {
+        _ = await pending?.value
+        try Task.checkCancellation()
+        return try await library.search(query: query, kind: kind, limit: limit)
     }
 }

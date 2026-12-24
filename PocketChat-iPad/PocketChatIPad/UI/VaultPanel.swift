@@ -57,7 +57,12 @@ private struct VaultFill: View {
                     try await KeyVault.authenticate("将已保存的密码填入 \(origin)")
                     guard workspace.current.id == id, web === workspace.webView,
                           !workspace.busy.contains(id), phase != .background else { return }
-                    let candidates = try KeyVault.logins(for: id).filter { $0.origin == origin && !$0.password.isEmpty }
+                    guard let current = web.url,
+                          RustCoreBridge.vaultOriginMatches(savedOrigin: origin, currentUrl: current.absoluteString)
+                    else { throw LoginIssue.origin }
+                    let candidates = try KeyVault.logins(for: id).filter {
+                        !$0.password.isEmpty && RustCoreBridge.vaultOriginMatches(savedOrigin: $0.origin, currentUrl: origin)
+                    }
                     if candidates.count == 1 {
                         try await candidates[0].fill(web)
                         message = "已填写，请核对后提交。"
@@ -67,7 +72,7 @@ private struct VaultFill: View {
                         choices = candidates
                         choosing = true
                     }
-                } catch { message = error.localizedDescription }
+                } catch { message = RustCoreBridge.sanitizeDiagnosticText(raw: error.localizedDescription) }
             }
         } label: {
             Label("密码本填充", systemImage: "key.fill")
@@ -81,7 +86,7 @@ private struct VaultFill: View {
                         do {
                             try await login.fill(workspace.webView)
                             message = "已填写，请核对后提交。"
-                        } catch { message = error.localizedDescription }
+                        } catch { message = RustCoreBridge.sanitizeDiagnosticText(raw: error.localizedDescription) }
                     }
                 }
             }
@@ -151,7 +156,7 @@ private struct VaultBook: View {
             Button("取消", role: .cancel) {}
             Button("删除", role: .destructive) {
                 do { try save((entries ?? []).filter { $0.id != item.id }) }
-                catch { message = error.localizedDescription }
+                catch { message = RustCoreBridge.sanitizeDiagnosticText(raw: error.localizedDescription) }
             }
         } message: { item in
             Text("将同时移除 \(item.user) 的本地密码与动态口令密钥。")
@@ -192,7 +197,7 @@ private struct VaultBook: View {
                         do {
                             try await login.fill(workspace.webView)
                             message = "已填写，请核对后提交。"
-                        } catch { message = error.localizedDescription }
+                        } catch { message = RustCoreBridge.sanitizeDiagnosticText(raw: error.localizedDescription) }
                     }
                 }
             }
@@ -209,7 +214,7 @@ private struct VaultBook: View {
                 guard session == token, workspace.current.id == id, !workspace.busy.contains(id) else { return }
                 entries = try KeyVault.logins(for: id)
                 message = nil
-            } catch { message = error.localizedDescription }
+            } catch { message = RustCoreBridge.sanitizeDiagnosticText(raw: error.localizedDescription) }
         }
     }
 
@@ -290,6 +295,6 @@ private struct VaultEditor: View {
             next.origin = origin
             try save(next)
             dismiss()
-        } catch { errorText = error.localizedDescription }
+        } catch { errorText = RustCoreBridge.sanitizeDiagnosticText(raw: error.localizedDescription) }
     }
 }

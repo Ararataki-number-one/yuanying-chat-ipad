@@ -157,6 +157,7 @@ enum ProxyYAML {
         let proto = native?.rawValue ?? (type == "socks5" && tls == "true" ? "SOCKS5 + TLS" : type.uppercased())
         return ProxyNode(id: UUID(), name: name.isEmpty ? proto : name, protocolName: proto,
                          endpoint: route, username: route == nil ? "" : fields["username"] ?? "",
-                         password: route == nil ? "" : fields["password"] ?? "")
+                         password: route == nil ? "" : fields["password"] ?? "",
+                         regionHint: RustCoreBridge.classifyNodeRegion(name: name, host: server).label)
     }
 }

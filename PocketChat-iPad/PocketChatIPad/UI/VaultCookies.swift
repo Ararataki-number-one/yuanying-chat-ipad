@@ -137,7 +137,7 @@ struct VaultCookies: View {
                 guard ready, phase != .background else { return }
                 document = CookieDocument(data)
                 exporting = true
-            } catch { message = error.localizedDescription }
+            } catch { message = RustCoreBridge.sanitizeDiagnosticText(raw: error.localizedDescription) }
         }
     }
 
@@ -153,7 +153,7 @@ struct VaultCookies: View {
                 let store = workspace.dataStore.httpCookieStore
                 let count = try await CookieBridge.restore(rows, to: store)
                 message = "已回读核对 \(count) / \(rows.count) 条。请刷新对应网页。"
-            } catch { message = error.localizedDescription }
+            } catch { message = RustCoreBridge.sanitizeDiagnosticText(raw: error.localizedDescription) }
         }
     }
 }

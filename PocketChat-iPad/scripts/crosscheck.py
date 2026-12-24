@@ -38,10 +38,11 @@ def discover():
             yield Path(directory, filename)
 
 
-def engine_source(content, rust):
-    """Select the iOS 26 app branches to catch syntax that spans #if boundaries."""
-    flags = {"canImport(PocketCoreFFI)": rust, "canImport(CryptoKit)": True,
-             "compiler(>=6.2)": True, "SWIFT_PACKAGE": False, "!SWIFT_PACKAGE": True,
+def engine_source(content, rust, package=False):
+    """Check both iOS 26 app and macOS SwiftPM compilation branches."""
+    flags = {"canImport(PocketCoreFFI)": rust, "!canImport(PocketCoreFFI)": not rust,
+             "canImport(CryptoKit)": True, "os(iOS)": not package,
+             "compiler(>=6.2)": True, "SWIFT_PACKAGE": package, "!SWIFT_PACKAGE": not package,
              "POCKET_EXPECT_RUST && !canImport(PocketCoreFFI)": False,
              "POCKET_EXPECT_SWIFT && canImport(PocketCoreFFI)": False}
     output, stack = [], []
@@ -87,10 +88,15 @@ def swift_grammar(files):
             print(f"UniFFI parser compatibility: neutralizing {content.count(attr)} documentation attributes in memory")
             content = content.replace(attr, b" " * len(attr))
         if path.relative_to(ROOT).parts[0] in (APP, "Tests") and b"#if" in content:
-            for rust in (False, True):
-                selected = engine_source(content, rust)
-                check(not parser.parse(selected).root_node.has_error, f"{path}: invalid syntax with rust={rust}")
-                variants += 1
+            portable = "Portable" in path.parts or "Tests" in path.parts
+            for package in ((False, True) if portable else (False,)):
+                for rust in (False, True):
+                    selected = engine_source(content, rust, package)
+                    if not selected.strip():
+                        continue
+                    check(not parser.parse(selected).root_node.has_error,
+                          f"{path}: invalid syntax with rust={rust}, swift_package={package}")
+                    variants += 1
         tree = parser.parse(content)
         root = tree.root_node
         if not root.has_error:

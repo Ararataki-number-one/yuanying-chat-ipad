@@ -57,7 +57,8 @@ extension RustCoreBridge {
                 return local
             }
             return ProxyNode(id: UUID(), name: record.name, protocolName: record.proxyType.uppercased(),
-                             endpoint: nil, username: "", password: "")
+                             endpoint: nil, username: "", password: "",
+                             regionHint: classifyNodeRegion(name: record.name, host: record.server).label)
         }
         #else
         return try ProxyYAML.readFields(data).map(ProxyYAML.node)
