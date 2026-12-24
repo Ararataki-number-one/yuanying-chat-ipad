@@ -83,8 +83,7 @@ const shared = {
   'POCKET_SLICE[sdk=iphoneos*]': 'ios-arm64',
   'POCKET_SLICE[sdk=iphonesimulator*]': 'ios-arm64_x86_64-simulator',
   SWIFT_INCLUDE_PATHS: [
-    '$(inherited)', '$(SRCROOT)/RustCore/CArgon2/include',
-    '$(SRCROOT)/RustCore/PocketCore.xcframework/$(POCKET_SLICE)/Headers'
+    '$(inherited)', '$(SRCROOT)/RustCore/CArgon2/include'
   ],
   SDKROOT: 'iphoneos',
   SWIFT_VERSION: '5.0'

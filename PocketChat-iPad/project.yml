@@ -23,7 +23,6 @@ settings:
     SWIFT_INCLUDE_PATHS:
       - "$(inherited)"
       - "$(SRCROOT)/RustCore/CArgon2/include"
-      - "$(SRCROOT)/RustCore/PocketCore.xcframework/$(POCKET_SLICE)/Headers"
   configs:
     Debug:
       ENABLE_TESTABILITY: YES
