@@ -58,7 +58,8 @@ if [[ $mode == build ]]; then
         --lib --crate-type staticlib --target-dir "$target_dir")
     host="$target_dir/debug/libpocket_core.a"
     xcrun lipo "$host" -verify_arch "$(uname -m)"
-    xcrun nm -gU "$host" | grep -E '[[:space:]]_sqlite3_open_v2$' >/dev/null
+    nm_out="$(xcrun nm -gU "$host" 2>/dev/null || true)"
+    grep -Eq '[[:space:]]_sqlite3_open_v2$' <<< "$nm_out"
     device="$binary/ios-arm64"
     sim="$binary/ios-arm64_x86_64-simulator"
     xcodebuild -create-xcframework \
