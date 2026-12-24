@@ -12,6 +12,10 @@ on:
         type: boolean
         required: false
         default: true
+      runner:
+        description: 'macOS runner label (macos-26-intel, macos-15-intel, macos-26, macos-15)'
+        required: false
+        default: 'macos-26-intel'
   push:
     branches:
       - main
@@ -25,7 +29,7 @@ permissions:
 
 jobs:
   build-ipa:
-    runs-on: macos-26
+    runs-on: ${{ github.event.inputs.runner || 'macos-26-intel' }}
     timeout-minutes: 45
     env:
       VERSION: ${{ github.event.inputs.version || '1.0.0' }}
