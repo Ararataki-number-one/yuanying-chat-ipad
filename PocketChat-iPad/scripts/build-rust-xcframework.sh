@@ -40,8 +40,8 @@ if [[ $mode != --swift-only ]]; then
         cmp "$binary/$slice/Headers/PocketCoreFFI.h" "$bindings/PocketCoreFFI.h"
         cmp "$binary/$slice/Headers/module.modulemap" "$bindings/PocketCoreFFI.modulemap"
     done
-    xcrun lipo -verify_arch arm64 "$binary/ios-arm64/libpocket_core.a"
-    xcrun lipo -verify_arch arm64 x86_64 "$binary/ios-arm64_x86_64-simulator/libpocket_core.a"
+    xcrun lipo "$binary/ios-arm64/libpocket_core.a" -verify_arch arm64
+    xcrun lipo "$binary/ios-arm64_x86_64-simulator/libpocket_core.a" -verify_arch arm64 x86_64
 fi
 
 # Stage on this volume. Keep any differing prior products and roll back on failure.

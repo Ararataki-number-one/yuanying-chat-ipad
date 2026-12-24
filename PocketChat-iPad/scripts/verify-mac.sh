@@ -42,8 +42,8 @@ if [[ -d $bundle ]]; then
     expected=POCKET_EXPECT_RUST
     echo '检查 Rust Core (UniFFI) 静态库和绑定'
     plutil -lint "$bundle/Info.plist"
-    xcrun lipo -verify_arch arm64 "$bundle/ios-arm64/libpocket_core.a"
-    xcrun lipo -verify_arch arm64 x86_64 "$bundle/ios-arm64_x86_64-simulator/libpocket_core.a"
+    xcrun lipo "$bundle/ios-arm64/libpocket_core.a" -verify_arch arm64
+    xcrun lipo "$bundle/ios-arm64_x86_64-simulator/libpocket_core.a" -verify_arch arm64 x86_64
     for slice in ios-arm64 ios-arm64_x86_64-simulator; do
         cmp "$bundle/$slice/Headers/PocketCoreFFI.h" RustCore/PocketCoreFFI.h
         cmp "$bundle/$slice/Headers/module.modulemap" RustCore/PocketCoreFFI.modulemap

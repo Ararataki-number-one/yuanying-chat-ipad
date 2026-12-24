@@ -47,17 +47,18 @@ jobs:
           rustc --version
           cargo --version
 
-      - name: Cache Cargo registry and build artifacts
-        uses: actions/cache@v4
+      - name: Restore Cargo cache
+        id: cargo-cache
+        uses: actions/cache/restore@v4
         with:
           path: |
             ~/.cargo/registry/index
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             pocket-core/target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('pocket-core/Cargo.lock') }}
+          key: ${{ runner.os }}-x64-cargo-${{ hashFiles('pocket-core/Cargo.lock') }}
           restore-keys: |
-            ${{ runner.os }}-cargo-
+            ${{ runner.os }}-x64-cargo-
 
       - name: Run Rust unit tests (pocket-core)
         working-directory: pocket-core
@@ -65,8 +66,19 @@ jobs:
 
       - name: Build Rust PocketCore.xcframework and sync into PocketChat-iPad
         run: |
-          POCKET_CORE_DIR="$PWD/pocket-core" POCKET_TEST_WEBKIT=1 \
+          POCKET_CORE_DIR="$PWD/pocket-core" \
             bash PocketChat-iPad/scripts/build-rust-xcframework.sh
+
+      - name: Save Cargo cache
+        if: steps.cargo-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            pocket-core/target
+          key: ${{ runner.os }}-x64-cargo-${{ hashFiles('pocket-core/Cargo.lock') }}
 
       - name: Run Swift Package core unit tests
         working-directory: PocketChat-iPad
@@ -107,7 +119,7 @@ jobs:
 
           echo ">>> Verifying Mach-O architecture and plist"
           lipo -info "$BIN"
-          xcrun lipo -verify_arch arm64 "$BIN"
+          xcrun lipo "$BIN" -verify_arch arm64
           plutil -lint "$APP/Info.plist"
           /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"
           /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$APP/Info.plist"

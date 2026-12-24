@@ -47,8 +47,8 @@ mkdir "$headers" "$swift"
 xcrun lipo -create \
     "$target_dir/aarch64-apple-ios-sim/release/libpocket_core.a" \
     "$target_dir/x86_64-apple-ios/release/libpocket_core.a" -output "$simulator"
-xcrun lipo -verify_arch arm64 "$device"
-xcrun lipo -verify_arch arm64 x86_64 "$simulator"
+xcrun lipo "$device" -verify_arch arm64
+xcrun lipo "$simulator" -verify_arch arm64 x86_64
 
 cargo run --locked -p uniffi-bindgen --target-dir "$target_dir" -- \
     generate --language swift --config uniffi.toml --no-format \
