@@ -32,7 +32,10 @@ build_archive() {
     local archive="$target_dir/$triple/release/libpocket_core.a"
     test -s "$archive"
     # Require a definition in each slice, not an unresolved reference to system SQLite.
-    xcrun nm -gU "$archive" | grep -E '[[:space:]]_sqlite3_open_v2$' >/dev/null
+    # Ignore Apple nm stderr/exit on newer Rust LLVM bitcode members (e.g. compiler_builtins).
+    local nm_out
+    nm_out="$(xcrun nm -gU "$archive" 2>/dev/null || true)"
+    grep -Eq '[[:space:]]_sqlite3_open_v2$' <<< "$nm_out"
 }
 
 build_archive aarch64-apple-ios iphoneos "$device_sdk"
