@@ -126,7 +126,7 @@ jobs:
           /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist"
 
           echo ">>> Verifying Rust UniFFI core is linked"
-          if ! strings "$BIN" | grep -q "Rust Core (UniFFI)"; then
+          if ! LC_ALL=C grep -aFq "Rust Core (UniFFI)" "$BIN"; then
             echo "ERROR: Rust Core (UniFFI) marker missing from binary!" >&2
             exit 1
           fi
