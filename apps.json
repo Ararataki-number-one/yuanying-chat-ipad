@@ -9,6 +9,16 @@
       "bundleIdentifier": "app.pocketchat.PocketChatIPad",
       "versions": [
         {
+          "version": "1.1.0",
+          "buildVersion": "3",
+          "date": "2026-12-24T08:22:58Z",
+          "localizedDescription": "在总览和工作台用中英文搜索环境、书签、历史与笔记，支持按类别筛选。\n升级至 Rust Core 0.2.0，新增节点地区标签和诊断脱敏，并加强凭据同源校验与 Cookie 校验。",
+          "downloadURL": "https://github.com/Ararataki-number-one/yuanying-chat-ipad/releases/download/v1.1.0-ipad/PocketChat-iPad-1.1.0-build3-arm64.ipa",
+          "size": 5308699,
+          "sha256": "9d52370f62cbef060b0edd59df54697ed7ae90cacd634a3c74a85bce99944f01",
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "1.0.1",
           "buildVersion": "2",
           "date": "2026-12-24T05:03:03Z",
@@ -43,13 +53,13 @@
           "NSPhotoLibraryUsageDescription": "选择要上传到当前网站的照片。"
         }
       },
-      "version": "1.0.1",
-      "buildVersion": "2",
-      "versionDate": "2026-12-24T05:03:03Z",
-      "versionDescription": "在「外观与设置」中检查更新、查看版本说明，或一键添加 SideStore 源。\n发现新版本后，可用 SideStore 更新，也可下载 IPA 交给其他签名工具安装。",
-      "downloadURL": "https://github.com/Ararataki-number-one/yuanying-chat-ipad/releases/download/v1.0.1-ipad/PocketChat-iPad-1.0.1-build2-arm64.ipa",
-      "size": 3377306,
-      "sha256": "7ac73865b3c8d739bf7c311e249f307e4a3e9b1a4af1a49551b54a53c8efdee1",
+      "version": "1.1.0",
+      "buildVersion": "3",
+      "versionDate": "2026-12-24T08:22:58Z",
+      "versionDescription": "在总览和工作台用中英文搜索环境、书签、历史与笔记，支持按类别筛选。\n升级至 Rust Core 0.2.0，新增节点地区标签和诊断脱敏，并加强凭据同源校验与 Cookie 校验。",
+      "downloadURL": "https://github.com/Ararataki-number-one/yuanying-chat-ipad/releases/download/v1.1.0-ipad/PocketChat-iPad-1.1.0-build3-arm64.ipa",
+      "size": 5308699,
+      "sha256": "9d52370f62cbef060b0edd59df54697ed7ae90cacd634a3c74a85bce99944f01",
       "minOSVersion": "17.0"
     }
   ],
