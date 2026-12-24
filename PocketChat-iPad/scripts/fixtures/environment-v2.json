@@ -1,0 +1,35 @@
+{
+  "schema": "pocketchat.environment.v2",
+  "name": "跨端示例",
+  "region": "JP",
+  "exceptions": [
+    "example.org"
+  ],
+  "fingerprint": {
+    "os": "Android",
+    "customAgent": "",
+    "presetAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36",
+    "platform": "Linux armv8l",
+    "cpu": 8,
+    "memory": 8,
+    "width": 412,
+    "height": 915,
+    "dpr": 2.625,
+    "languages": [
+      "ja-JP",
+      "ja"
+    ],
+    "timeZone": "Asia/Tokyo",
+    "vendor": "Qualcomm",
+    "renderer": "Adreno (TM) 740",
+    "seed": 42,
+    "canvas": true,
+    "webGL": true,
+    "audio": true,
+    "rects": true,
+    "media": true,
+    "fonts": true,
+    "dnt": true,
+    "rtc": "disabled"
+  }
+}

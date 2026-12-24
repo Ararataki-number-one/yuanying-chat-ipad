@@ -1,0 +1,181 @@
+name: Build iPad IPA (Xcode 26 + Rust Core)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version label (e.g. 1.0.0)'
+        required: false
+        default: '1.0.0'
+      publish_release:
+        description: 'Publish compiled .ipa to GitHub Release'
+        type: boolean
+        required: false
+        default: true
+  push:
+    branches:
+      - main
+    paths:
+      - 'PocketChat-iPad/**'
+      - 'pocket-core/**'
+      - '.github/workflows/build-ipa.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-ipa:
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ github.event.inputs.version || '1.0.0' }}
+      PUBLISH_RELEASE: ${{ github.event.inputs.publish_release || 'true' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inspect macOS, Xcode, and Rust environment
+        run: |
+          sw_vers
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          xcrun --sdk iphonesimulator --show-sdk-version
+          rustc --version
+          cargo --version
+
+      - name: Cache Cargo registry and build artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            pocket-core/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('pocket-core/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      - name: Run Rust unit tests (pocket-core)
+        working-directory: pocket-core
+        run: cargo test --locked
+
+      - name: Build Rust PocketCore.xcframework and sync into PocketChat-iPad
+        run: |
+          POCKET_CORE_DIR="$PWD/pocket-core" POCKET_TEST_WEBKIT=1 \
+            bash PocketChat-iPad/scripts/build-rust-xcframework.sh
+
+      - name: Run Swift Package core unit tests
+        working-directory: PocketChat-iPad
+        run: xcrun swift test -Xswiftc -DPOCKET_EXPECT_SWIFT
+
+      - name: Build iOS arm64 Release app (Rust Core enabled)
+        working-directory: PocketChat-iPad
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project PocketChatIPad.xcodeproj \
+            -scheme PocketChatIPad \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$PWD/DerivedData/ReleaseIPA" \
+            "SWIFT_ACTIVE_COMPILATION_CONDITIONS=\$(inherited) POCKET_EXPECT_RUST" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Verify app bundle, ad-hoc sign, and package .ipa
+        run: |
+          set -euo pipefail
+          APP_SRC="$PWD/PocketChat-iPad/DerivedData/ReleaseIPA/Build/Products/Release-iphoneos/PocketChatIPad.app"
+          test -d "$APP_SRC"
+
+          STAGE="$PWD/build-ipa-stage"
+          DIST="$PWD/dist"
+          rm -rf "$STAGE" "$DIST"
+          mkdir -p "$STAGE/Payload" "$DIST"
+          cp -R "$APP_SRC" "$STAGE/Payload/PocketChatIPad.app"
+
+          APP="$STAGE/Payload/PocketChatIPad.app"
+          BIN="$APP/PocketChatIPad"
+          test -f "$BIN"
+
+          echo ">>> Verifying Mach-O architecture and plist"
+          lipo -info "$BIN"
+          xcrun lipo -verify_arch arm64 "$BIN"
+          plutil -lint "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist"
+
+          echo ">>> Verifying Rust UniFFI core is linked"
+          if ! strings "$BIN" | grep -q "Rust Core (UniFFI)"; then
+            echo "ERROR: Rust Core (UniFFI) marker missing from binary!" >&2
+            exit 1
+          fi
+          echo "Rust Core (UniFFI) confirmed in arm64 binary"
+
+          echo ">>> Applying clean ad-hoc signature (TrollStore / SideStore / AltStore / Sideloadly compatible)"
+          rm -rf "$APP/_CodeSignature" "$APP/embedded.mobileprovision"
+          codesign --force --deep --sign - \
+            --entitlements "$PWD/PocketChat-iPad/PocketChatIPad/PocketChatIPad.entitlements" \
+            "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+
+          IPA_NAME="PocketChat-iPad-${VERSION}-arm64.ipa"
+          IPA_PATH="$DIST/$IPA_NAME"
+          (cd "$STAGE" && zip -qr -9 "$IPA_PATH" Payload)
+          unzip -tq "$IPA_PATH"
+          (cd "$DIST" && shasum -a 256 "$IPA_NAME" > "${IPA_NAME}.sha256")
+          ls -lh "$DIST"
+          cat "$DIST/${IPA_NAME}.sha256"
+
+          echo "IPA_NAME=$IPA_NAME" >> "$GITHUB_ENV"
+          echo "IPA_PATH=$IPA_PATH" >> "$GITHUB_ENV"
+          echo "IPA_SHA256=$(awk '{print $1}' "$DIST/${IPA_NAME}.sha256")" >> "$GITHUB_ENV"
+          echo "IPA_BYTES=$(stat -f%z "$IPA_PATH")" >> "$GITHUB_ENV"
+
+      - name: Upload IPA workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PocketChat-iPad-${{ env.VERSION }}-arm64-ipa
+          path: dist/*
+          retention-days: 90
+
+      - name: Publish GitHub Release with IPA
+        if: env.PUBLISH_RELEASE == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="v${VERSION}-ipad"
+          TITLE="PocketChat iPad ${VERSION} · 原生 SwiftUI + Rust 共享内核"
+          NOTES_FILE="$PWD/dist/release-notes.md"
+          sed 's/^          //' > "$NOTES_FILE" <<EOF
+          ## 元婴期院士 · PocketChat iPad ${VERSION}（ARM64 \`.ipa\`）
+
+          - **原生 iPadOS 26 SwiftUI + Liquid Glass**：内置 SymHost 三套实时主题（原装极简浅色 / 曜石深色 / 暖砂创作者 + 跟随系统）、液态玻璃胶囊底栏、Bento 概览与 iPad 三栏工作台。
+          - **已内置 Rust 共享内核（\`PocketCore.xcframework\` / UniFFI）**：支持订阅清洗与 Clash YAML 解析、确定性指纹编译与 17 项自检、62 条 \`WKContentRuleList\` 追踪拦截、RFC 6238 TOTP，以及与 Android \`2.5.0\` 互通的 \`PCENV.v2\`（Argon2id + AES-256-GCM）加密环境包导入导出。
+          - **环境隔离**：每个环境独立 \`WKWebsiteDataStore(forIdentifier:)\` 存储与 \`proxyConfigurations\` 代理通道，零受限 Entitlements。
+
+          ### iPad 安装方式
+          此 \`.ipa\` 已执行标准 Ad-hoc 签名（无受限权限），可直接在 iPad 上通过以下任一方式安装：
+          1. **巨魔商店（TrollStore）**：Safari 下载 \`.ipa\` → 点「共享」→ 用 TrollStore 打开即可永久安装。
+          2. **SideStore / AltStore / Sideloadly**：直接导入 \`.ipa\` 使用个人 Apple ID 签名安装。
+          3. **自签工具（轻松签 / 全能签 / GBox / 爱思助手）**：导入 \`.ipa\` 并使用你的个人或企业证书签名安装。
+
+          ### 校验信息
+          - 文件：\`${IPA_NAME}\`
+          - 大小：\`${IPA_BYTES}\` bytes
+          - SHA-256：\`${IPA_SHA256}\`
+          - 编译环境：GitHub Actions \`macos-26\`（Xcode 26 + Rust \`aarch64-apple-ios\`）
+          EOF
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$IPA_PATH" "${IPA_PATH}.sha256" --clobber
+            gh release edit "$TAG" --title "$TITLE" --notes-file "$NOTES_FILE" --latest
+          else
+            gh release create "$TAG" "$IPA_PATH" "${IPA_PATH}.sha256" \
+              --title "$TITLE" --notes-file "$NOTES_FILE" --latest
+          fi

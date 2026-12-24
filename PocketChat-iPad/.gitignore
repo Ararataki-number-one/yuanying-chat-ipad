@@ -1,0 +1,16 @@
+.DS_Store
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcresult/
+.checks/
+*.mobileprovision
+*.p12
+*.xcarchive/
+.env*
+*.ipa
+*.xcconfig.local
+/RustCore/PocketCore.xcframework/
+/RustCore/Package@swift-6.swift

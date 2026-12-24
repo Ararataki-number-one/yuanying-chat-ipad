@@ -1,0 +1,7 @@
+/target/
+/dist/ios/
+.DS_Store
+*.pcenv
+*.keystore
+*.jks
+.env

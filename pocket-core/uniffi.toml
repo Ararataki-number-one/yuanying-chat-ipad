@@ -1,0 +1,9 @@
+[bindings.kotlin]
+package_name = "com.pocketchat.core"
+cdylib_name = "pocket_core"
+android = true
+
+[bindings.swift]
+module_name = "PocketCore"
+ffi_module_name = "PocketCoreFFI"
+generate_module_map = true

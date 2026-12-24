@@ -1,0 +1,53 @@
+[workspace]
+members = ["tools/uniffi-bindgen"]
+default-members = ["."]
+resolver = "2"
+
+[workspace.dependencies]
+uniffi = { version = "0.31", default-features = false }
+
+[package]
+name = "pocket-core"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "pocket_core"
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+aes-gcm = { version = "0.10", features = ["zeroize"] }
+aho-corasick = "1"
+argon2 = { version = "0.5", features = ["zeroize"] }
+base64 = "0.22"
+data-encoding = "2"
+flate2 = "1"
+getrandom = "0.2"
+hmac = "0.12"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+sha1 = "0.10"
+sha2 = "0.10"
+thiserror = "2"
+tokio = { version = "1", features = ["rt", "time", "net"] }
+uniffi.workspace = true
+url = "2"
+zeroize = "1"
+
+[target.'cfg(windows)'.dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["native-tls"] }
+
+[target.'cfg(not(windows))'.dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-webpki-roots"] }
+
+[dev-dependencies]
+regex = "1"
+
+[profile.release]
+strip = "debuginfo"
+lto = "thin"
+
+[profile.dev.package.argon2]
+opt-level = 2
